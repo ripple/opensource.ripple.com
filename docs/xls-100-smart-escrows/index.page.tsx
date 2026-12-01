@@ -69,7 +69,7 @@ export default function Page() {
             </Button>
           </Card>
 
-          <Card title="WASM Developer Docs" to="https://ripple.github.io/xrpl-wasm-stdlib/xrpl_wasm_stdlib/guide/index.html">
+          <Card title="WASM Developer Docs" to="https://ripple.github.io/xrpl-wasm-stdlib/xrpl_common_stdlib/guide/index.html">
             <p>Docs for developing custom smart functions in Rust using the XRPL WASM standard library.</p>
             <Button size="large" variant="primary">
               Read WASM Developer Docs
