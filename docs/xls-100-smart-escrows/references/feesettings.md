@@ -56,15 +56,23 @@ The fields of the `FeeSettings` ledger entry depend on whether the [XRPFees amen
 | Name                    | JSON Type | [Internal Type][] | Required? | Description            |
 |:------------------------|:----------|:------------------|:----------|:-----------------------|
 | `BaseFeeDrops`          | String    | Amount            | Yes       | The [transaction cost][] of the "reference transaction" in drops of XRP. |
-| `BytecodeSizeLimit`     | Number    | UInt32            | No        | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](../concepts/programmability.md). {% amendment-disclaimer name="SmartEscrow" /%} |
-| `GasLimit`              | Number    | UInt32            | No        | The maximum amount of gas that can be consumed by [smart functions](../concepts/programmability.md) in a single transaction. Gas is a measure of the resources (including CPU and memory) used by smart function code, defined by the WASM engine. {% amendment-disclaimer name="SmartEscrow" /%} |
-| `GasPrice`              | Number    | UInt32            | No        | The cost of gas, in millionths of a drop of XRP per 1 gas. In other words, a value of `1000000` (1 million) means that 1 gas costs 0.000001 decimal XRP. {% amendment-disclaimer name="SmartEscrow" /%} |
+| `BytecodeSizeLimit`     | Number    | UInt32            | No        | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](../concepts/escrow.md#smart-escrows). Can be up to 200,000. A value of `0` means new smart escrows can't be created. {% amendment-disclaimer name="SmartEscrow" /%} |
+| `GasLimit`              | Number    | UInt32            | No        | The maximum amount of gas that a single transaction can allow a [smart function](../concepts/programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Can be up to 2,000,000. A value of `0` means smart functions can't be created or run. {% amendment-disclaimer name="SmartEscrow" /%} |
+| `GasPrice`              | Number    | UInt32            | No        | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`. {% amendment-disclaimer name="SmartEscrow" /%} |
 | `ReserveBaseDrops`      | String    | Amount            | Yes       | The [base reserve][reserves] for an account in the XRP Ledger, as drops of XRP. |
 | `ReserveIncrementDrops` | String    | Amount            | Yes       | The incremental [owner reserve][reserves] for owning objects, as drops of XRP. |
 | `PreviousTxnID`         | String    | UInt256           | No        | The identifying hash of the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
 | `PreviousTxnLgrSeq`     | Number    | UInt32            | No        | The [index of the ledger][Ledger Index] that contains the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
 
-The following fields are added the first time [fee voting][] occurs after the relevant amendment is enabled, and are always present thereafter: `BytecodeSizeLimit`, `GasLimit`, `GasPrice`, `PreviousTxnID`, `PreviousTxnLgrSeq`.
+The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields are added when the SmartEscrow amendment becomes enabled, with the following default values. After that, [fee voting](../concepts/fee-voting.md) can change them.
+
+| Field               | Default Value | Meaning |
+|:--------------------|:--------------|:--------|
+| `BytecodeSizeLimit` | `100000`      | 100 KB  |
+| `GasLimit`          | `1000000`     | 1 million gas |
+| `GasPrice`          | `1000000`     | 1 drop of XRP per gas |
+
+The `PreviousTxnID` and `PreviousTxnLgrSeq` fields are added the first time the entry is modified after the fixPreviousTxnID amendment is enabled, and are always present thereafter.
 {% /tab %}
 
 {% tab label="Legacy Format" %}

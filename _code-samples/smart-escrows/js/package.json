@@ -1,0 +1,8 @@
+{
+  "name": "smart-escrows-examples",
+  "description": "Example code for creating and finishing smart escrows on the XRP Ledger.",
+  "dependencies": {
+    "xrpl": "5.4.0-smartescrow.0"
+  },
+  "type": "module"
+}
