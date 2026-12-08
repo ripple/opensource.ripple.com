@@ -1,13 +1,6 @@
----
-seo:
-    description: Create a smart escrow that only a notary account can release, then finish it on the WASM Devnet.
-labels:
-  - Escrow
-  - Programmability
----
 # Create a Smart Escrow
 
-This tutorial shows you how to create a [smart escrow](../concepts/escrow.md#smart-escrows) whose funds can only be released by a designated notary account. You build a smart function in Rust, attach it to an escrow on the WASM Devnet, and then finish the escrow with EscrowFinish transactions: first from an account that isn't the notary, which the smart function rejects, and then from the notary, which succeeds.
+This tutorial shows you how to create a [smart escrow](../concepts/smart-escrows.md) whose funds can only be released by a designated notary account. You build a smart function in Rust, attach it to an escrow on the WASM Devnet, and then finish the escrow with EscrowFinish transactions: first from an account that isn't the notary, which the smart function rejects, and then from the notary, which succeeds.
 
 <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
@@ -26,7 +19,7 @@ By the end of this tutorial, you will be able to:
 
 To complete this tutorial, you should:
 
-- Have a basic understanding of the XRP Ledger and [escrows](../concepts/escrow.md).
+- Have a basic understanding of the XRP Ledger and [escrows](https://xrpl.org/docs/concepts/payment-types/escrow).
 - Have [Rust](https://rust-lang.org/tools/install/) installed, with the `wasm32v1-none` target. After installing Rust, add the target with:
 
     ```sh
@@ -165,7 +158,7 @@ This time, the smart function returns `1`, so the transaction succeeds, the escr
 ## See Also
 
 **Concepts**:
-  - [Escrow](../concepts/escrow.md)
+  - [Smart Escrows](../concepts/smart-escrows.md)
   - [Programmability](../concepts/programmability.md)
   - [Smart Function Development](../concepts/smart-function-development.md)
 
@@ -181,6 +174,6 @@ This time, the smart function returns `1`, so the transaction succeeds, the escr
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
 
 <!-- TODO: remove when migrating back to xrpl.org -->
-[Escrow entry]: ../references/escrow-entry.md
-[EscrowCreate transaction]: ../references/escrowcreate.md
-[EscrowFinish transaction]: ../references/escrowfinish.md
+[Escrow entry]: ../references/updated-ledger-entries.md#escrow
+[EscrowCreate transaction]: ../references/updated-transactions.md#escrowcreate
+[EscrowFinish transaction]: ../references/updated-transactions.md#escrowfinish

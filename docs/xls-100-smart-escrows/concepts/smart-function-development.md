@@ -1,13 +1,6 @@
----
-seo:
-    description: Learn how to write, test, and deploy smart functions for the XRP Ledger's WebAssembly engine.
-labels:
-  - Programmability
-  - Escrow
----
 # Smart Function Development
 
-A _smart function_ is WebAssembly (WASM) code that runs in the XRP Ledger's [programmability layer](./programmability.md) to extend a built-in feature, such as a [smart escrow](./escrow.md#smart-escrows). This page covers the general requirements, workflow, and best practices for developing smart functions in any language.
+A _smart function_ is WebAssembly (WASM) code that runs in the XRP Ledger's [programmability layer](./programmability.md) to extend a built-in feature, such as a [smart escrow](./smart-escrows.md). This page covers the general requirements, workflow, and best practices for developing smart functions in any language.
 
 For Rust-specific setup instructions, API documentation, and a step-by-step guide to writing your first smart function, see the **[XRPL WebAssembly Standard Library Documentation](https://ripple.github.io/xrpl-wasm-stdlib/xrpl_common_stdlib/guide/index.html)**.
 
@@ -58,7 +51,7 @@ A smart function is a compiled WASM module. For a smart escrow, the module must 
 - It can't have more than 256 imports or 256 exports.
 - Its size must not exceed the network's bytecode size limit, which is 100,000 bytes by default.
 
-The [EscrowCreate transaction][] checks most of these requirements and fails with `temINVALID_BYTECODE` or another error if the module doesn't meet them. For the full list, see [EscrowCreate Error Cases](../references/escrowcreate.md#error-cases). Some problems, such as a module that calls host functions but doesn't export its memory, can only be detected when the smart function runs; in that case, EscrowFinish transactions fail with `tecFAILED_PROCESSING` until the escrow expires.
+The [EscrowCreate transaction][] checks most of these requirements and fails with `temINVALID_BYTECODE` or another error if the module doesn't meet them. For the full list, see [EscrowCreate Error Cases](../references/updated-transactions.md#escrowcreate). Some problems, such as a module that calls host functions but doesn't export its memory, can only be detected when the smart function runs; in that case, EscrowFinish transactions fail with `tecFAILED_PROCESSING` until the escrow expires.
 
 ### Return values
 
@@ -144,7 +137,7 @@ The following tools can help you find out why a smart function doesn't behave as
 - **Transaction metadata:** The `VMReturnCode` field shows the value your smart function returned, and the `GasUsed` field shows how much gas it used.
 - **Result codes:** `tecBYTECODE_REJECTED` means your function returned `0` or a negative value; `tecOUT_OF_GAS` means it needed more gas than the transaction allowed; `tecFAILED_PROCESSING` means it trapped or couldn't be instantiated.
 - **Trace host functions:** The `trace` family of host functions write messages to the server's debug log. Traces only appear on a server you run yourself with trace logging enabled, and each trace call costs gas, so remove them from production builds.
-- **Simulation:** The [simulate method](../references/simulate.md) can run EscrowCreate and EscrowFinish transactions with smart functions, so you can check the result and gas usage before submitting. Servers charge a higher load cost for these requests, so you may hit rate limits sooner on public servers.
+- **Simulation:** The [simulate method](../references/updated-api-methods.md#simulate) can run EscrowCreate and EscrowFinish transactions with smart functions, so you can check the result and gas usage before submitting. Servers charge a higher load cost for these requests, so you may hit rate limits sooner on public servers.
 
 
 ## Sample code
@@ -167,7 +160,7 @@ The [xrpl-wasm-stdlib repository](https://github.com/ripple/xrpl-wasm-stdlib/tre
 
 - **Concepts:**
     - [Programmability](./programmability.md)
-    - [Escrow](./escrow.md)
+    - [Smart Escrows](./smart-escrows.md)
     - [Fee Voting](./fee-voting.md)
 - **Tutorials:**
     - [Create a Smart Escrow](../tutorials/create-a-smart-escrow.md)
@@ -182,6 +175,6 @@ The [xrpl-wasm-stdlib repository](https://github.com/ripple/xrpl-wasm-stdlib/tre
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
 
 <!-- TODO: remove when migrating back to xrpl.org -->
-[Escrow entry]: ../references/escrow-entry.md
-[EscrowCreate transaction]: ../references/escrowcreate.md
-[EscrowFinish transaction]: ../references/escrowfinish.md
+[Escrow entry]: ../references/updated-ledger-entries.md#escrow
+[EscrowCreate transaction]: ../references/updated-transactions.md#escrowcreate
+[EscrowFinish transaction]: ../references/updated-transactions.md#escrowfinish

@@ -161,29 +161,21 @@
     - page: docs/xls-100-smart-escrows/index.page.tsx
       expanded: false
       items:
-        - page: docs/xls-100-smart-escrows/concepts/programmability.md
-        - page: docs/xls-100-smart-escrows/concepts/escrow.md
-        - page: docs/xls-100-smart-escrows/concepts/smart-function-development.md
-        - page: docs/xls-100-smart-escrows/concepts/fee-voting.md
+        - group: Concepts
+          items:
+            - page: docs/xls-100-smart-escrows/concepts/programmability.md
+            - page: docs/xls-100-smart-escrows/concepts/smart-escrows.md
+            - page: docs/xls-100-smart-escrows/concepts/smart-function-development.md
+            - page: docs/xls-100-smart-escrows/concepts/fee-voting.md
         - group: Tutorials
           items:
             - page: docs/xls-100-smart-escrows/tutorials/create-a-smart-escrow.md
-        - group: Updated Ledger Entries
+        - group: References
           items:
-            - page: docs/xls-100-smart-escrows/references/escrow-entry.md
-            - page: docs/xls-100-smart-escrows/references/feesettings.md
-        - group: Updated Transaction Types
-          items:
-            - page: docs/xls-100-smart-escrows/references/escrowcreate.md
-            - page: docs/xls-100-smart-escrows/references/escrowfinish.md
-            - page: docs/xls-100-smart-escrows/references/setfee.md
-        - group: Updated API Methods
-          items:
-            - page: docs/xls-100-smart-escrows/references/server_info.md
-            - page: docs/xls-100-smart-escrows/references/server_state.md
-            - page: docs/xls-100-smart-escrows/references/simulate.md
-            - page: docs/xls-100-smart-escrows/references/subscribe.md
-        - page: docs/xls-100-smart-escrows/references/transaction-results.md
+            - page: docs/xls-100-smart-escrows/references/updated-ledger-entries.md
+            - page: docs/xls-100-smart-escrows/references/updated-transactions.md
+            - page: docs/xls-100-smart-escrows/references/updated-api-methods.md
+            - page: docs/xls-100-smart-escrows/references/transaction-results.md
     - page: docs/xls-96-confidential-transfers/index.page.tsx
     - page: docs/xls-94-dynamic-mpts/index.page.tsx
     - page: docs/xls-85-token-escrow/index.page.tsx

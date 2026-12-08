@@ -1,99 +1,85 @@
----
-seo:
-    description: How validators vote on fees (transaction cost and reserve requirements).
-labels:
-  - Fees
-  - XRP
----
 # Fee Voting
 
-Fee voting is a system for adjusting the fees of using the XRP Ledger, specifically the base [transaction cost][] and [reserve requirements][reserves] as well as the costs of computing [smart functions](./programmability.md). The purpose of the fees is to protect the network from spam, so fee voting decisions must weigh competing priorities of making the network accessible to more users and use cases versus protecting the network from misuse or overuse. Changes must be made periodically to adjust to long-term changes in the value of XRP and the costs and capabilities of network nodes.
+The [SmartEscrow amendment][] adds three settings to [fee voting](https://xrpl.org/docs/concepts/consensus-protocol/fee-voting), so that validators can control the cost and limits of running [smart functions](./programmability.md). The voting process itself doesn't change: validators vote on these settings alongside the reference transaction cost and reserves, and the network adopts the median of trusted validators' preferences.
 
-[Validator](https://xrpl.org/docs/infrastructure/configuration/server-modes/run-xrpld-as-a-validator) operators can set their preferred fee settings in the `[voting]` stanza of the `xrpld.cfg` file. Each validator periodically expresses its preferences to the network, about once every 15 minutes. The network automatically adjusts the fee settings to the median of trusted validators' preferences.
+## New Voting Parameters
 
-{% admonition type="warning" name="Caution" %}Insufficient requirements, if adopted by a consensus of trusted validators (>50%), could expose the XRP Ledger peer-to-peer network to denial-of-service attacks.{% /admonition %}
+[Validator](https://xrpl.org/docs/infrastructure/configuration/server-modes/run-xrpld-as-a-validator) operators can set their preferred values for the following parameters in the `[voting]` stanza of the `xrpld.cfg` file:
 
-The parameters you can set are as follows:
+| Parameter             | Description | Default Value |
+| :-------------------- | :---------- | :------------ |
+| `bytecode_size_limit` | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](./smart-escrows.md). | `100000` (100 KB) |
+| `gas_limit`           | The maximum amount of gas that a single transaction can allow a smart function to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. | `1000000` (1 million gas) |
+| `gas_price`           | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. | `1000000` (1 drop per gas) |
 
-| Parameter | Description | Recommended Value |
-|-----------|-------------|-------------------|
-| `reference_fee` | The **reference transaction cost.** This is the amount of XRP, in _drops_ (1 XRP = 1 million drops.), that must be destroyed to send the reference transaction, the cheapest possible transaction. The actual transaction cost is a multiple of this value, scaled dynamically based on the load of individual servers. | `10` (0.00001 XRP) |
-| `account_reserve` | The **base account reserve.** This is the minimum amount of XRP, in _drops_, that an account must hold in reserve, which is also the minimum requirement to fund a new account. | `1000000` ({% $env.PUBLIC_BASE_RESERVE %}) |
-| `owner_reserve` | The **owner reserve increment.** This is how much more XRP, in _drops_, that an account must hold for _each_ object it owns in the ledger. | `200000` ({% $env.PUBLIC_OWNER_RESERVE %}) |
-| `bytecode_size_limit` | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](./escrow.md#smart-escrows). Valid values are `0` to `200000`. If the network votes this value to `0`, no one can create new smart escrows, but existing smart escrows can still be finished. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `100000` (100 KB) |
-| `gas_limit` | The maximum amount of gas that a single transaction can allow a [smart function](./programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Valid values are `0` to `2000000`. If the network votes this value to `0`, smart functions are disabled entirely: no one can create new smart escrows or finish existing ones until the limit is raised again. Existing smart escrows can still be canceled after they expire. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `1000000` (1 million gas) |
-| `gas_price` | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`; gas can't be free. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `1000000` (1 drop per gas) |
+For example:
 
-<!-- RESERVES_REMINDER: update recommendations in drops if reserves change -->
+```
+[voting]
+reference_fee = 10
+account_reserve = 1000000
+owner_reserve = 200000
+bytecode_size_limit = 100000
+gas_limit = 1000000
+gas_price = 1000000
+```
 
-## Precautions
+When the SmartEscrow amendment becomes enabled, the network starts with the default values, regardless of validators' preferences. After that, validators can change them through the normal voting process.
 
-Fee preferences should be set carefully. Insufficient fees, if adopted by more than half of trusted validators, could expose the ledger to various denial-of-service attacks. More specifically:
+## Limits
 
-- The reference transaction cost protects the network from excessive _processing and relaying_ of transactions. This is important because every server in the network independently verifies and processes every transaction, and those transactions need to be relayed to every server. If the reference transaction cost is too low, malicious users can overload the network by spamming it with too many transactions. This setting mostly protects servers' CPU and bandwidth usage.
-- The reserve settings and bytecode size limit protect the network from excessive _data storage_. This is important because every server in the network needs a full copy of the most recent ledger state, including all accounts and other ledger entry types. Unused accounts and data cannot be automatically pruned, so the reserves provide an incentive for users to delete data they are not actively using. If the reserves are too low, malicious users can overload the network by creating too many or too large ledger entries. These settings mostly protect servers' RAM and disk space.
-- The gas limit and gas price protect the network from excessive use of compute resources (primarily CPU but also memory usage) in calculating smart functions. If the limit or price are too low, malicious users can overload the network and waste energy on smart functions that perform excessive or repetitive calculations or memory accesses.
-
-Generally speaking, raising the reserve requirements is more disruptive than lowering them. When reserves go down, some users have access to money that was previous locked up; when reserves go up, some users no longer have enough money to send many types of transactions. To minimize disruption, it's generally recommended to be conservative about lowering reserves, instead of aggressively adjusting the settings to respond to volatility in the price of XRP.
-
-## Voting Process
-
-Every 256th ledger is called a "flag" ledger. (A flag ledger is defined such that the `ledger_index` [modulo](https://en.wikipedia.org/wiki/Modulo_operation) `256` is equal to `0`.) Since ledgers typically take 3-4 seconds to close, there is usually a new flag ledger every 15 minutes.
-
-In the ledger immediately before the flag ledger, each validator whose account reserve or transaction cost preferences are different than the current network setting distributes a "vote" message alongside its ledger validation, indicating the values that validator prefers.
-
-In the flag ledger itself, nothing happens, but validators receive and take note of the votes from other validators they trust.
-
-After counting the votes of other validators, each validator attempts to compromise between its own preferences and the preferences of a majority of validators it trusts (the members of its UNL) by taking the median vote for each setting. If the median is _between_ two votes, it chooses the option that is closer to the current setting. If any of the chosen settings are different than what is currently defined in the ledger, the validator inserts a [SetFee pseudo-transaction][] into its proposal for the ledger following the flag ledger. Other validators also insert a SetFee pseudo-transaction into their proposals based on their preferences and the votes in their UNLs. Validators whose preferences match the existing network settings do nothing. If any SetFee pseudo-transaction has a majority and survives the consensus process to be included in a validated ledger, then the new transaction cost and reserve settings take effect starting with the following ledger.
-
-In short:
-
-* **Flag ledger -1**: Validators submit votes.
-* **Flag ledger**: Validators tally votes and decide what SetFee to include, if any.
-* **Flag ledger +1**: Validators insert SetFee pseudo-transaction into their proposed ledgers.
-* **Flag ledger +2**: New settings take effect, if a SetFee pseudo-transaction achieved consensus.
-
-## Maximum Fee Values
-
-Before the [XRPFees amendment][], the maximum possible values for the fees was limited based on the internal data type of the legacy [FeeSettings ledger entry][FeeSettings entry] format. These values are as follows:
-
-| Parameter | Maximum Value (drops) | Maximum Value (XRP)
-|-----------|-----------------------|----|
-| `reference_fee` | 2<sup>64</sup> | (More XRP than has ever existed.) |
-| `account_reserve` | 2<sup>32</sup> drops | Approximately 4294 XRP |
-| `owner_reserve` | 2<sup>32</sup> drops | Approximately 4294 XRP |
-
-On Mainnet and any other networks with the XRPFees amendment enabled, all three fees can now be set to any valid amount of XRP.
-
-The smart function settings have the following limits, which are part of the protocol and can only be changed by an amendment: <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
+Unlike the reference transaction cost and reserves, the smart function settings have fixed limits, which are part of the protocol and can only be changed by an amendment:
 
 | Parameter             | Minimum Value | Maximum Value |
-|:----------------------|:--------------|:--------------|
+| :-------------------- | :------------ | :------------ |
 | `bytecode_size_limit` | `0`           | `200000` (200 KB) |
 | `gas_limit`           | `0`           | `2000000` (2 million gas) |
 | `gas_price`           | `1`           | 2<sup>32</sup> - 1 |
 
-If a validator's config file specifies a value outside these ranges, the validator ignores that value and uses its default for that setting instead.
+If a validator's config file specifies a value outside these ranges, the validator ignores that value and votes for the default instead. The minimum `gas_price` of `1` means that gas can never be free.
+
+## Disabling Smart Functions
+
+Validators can temporarily disable smart functions without an amendment by voting a limit to `0`:
+
+| Setting                     | Effect |
+| :-------------------------- | :----- |
+| `bytecode_size_limit` = `0` | No one can create new smart escrows. Existing smart escrows can still be finished. |
+| `gas_limit` = `0`           | Smart functions are disabled entirely. No one can create new smart escrows or finish existing ones. |
+
+In both cases, transactions that are blocked fail with `temTEMP_DISABLED`, and smart escrows that have expired can still be canceled with an [EscrowCancel transaction](https://xrpl.org/docs/references/protocol/transactions/types/escrowcancel). Smart functions become available again when the network votes the limit back above `0`.
+
+## Precautions
+
+As with the other fee settings, setting the smart function limits too loosely could expose the network to denial-of-service attacks:
+
+- The bytecode size limit protects the network from excessive _data storage_, alongside the reserve settings. Every server must store every smart function that's in the ledger.
+- The gas limit and gas price protect the network from excessive use of _compute resources_ (primarily CPU, but also memory) to run smart functions. If the limit is too high or the price too low, malicious users can overload the network with smart functions that perform excessive or repetitive calculations or memory accesses.
+
+## Where to Find the Current Settings
+
+The current values of the smart function settings appear in:
+
+- The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of the [FeeSettings entry][].
+- The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of [SetFee pseudo-transactions][SetFee pseudo-transaction]. After the SmartEscrow amendment is enabled, every SetFee pseudo-transaction includes all three fields, even if only the transaction cost or reserves changed.
+- The `bytecode_size_limit`, `gas_limit`, and `gas_price` fields of the [server_info](../references/updated-api-methods.md#server_info) and [server_state](../references/updated-api-methods.md#server_state) methods, and the [ledger stream](../references/updated-api-methods.md#subscribe).
+
+Validators' votes on these settings appear in the [validations stream](../references/updated-api-methods.md#subscribe).
 
 ## See Also
 
 - **Concepts:**
-    - [Amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments.md)
-    - [Transaction Cost](https://xrpl.org/docs/concepts/transactions/transaction-cost.md)
-    - [Reserves](https://xrpl.org/docs/concepts/accounts/reserves.md)
-    - [Transaction Queue](https://xrpl.org/docs/concepts/transactions/transaction-queue.md)
-- **Tutorials:**
-    - [Configure `xrpld`](https://xrpl.org/docs/infrastructure/configuration/index.md)
+    - [Fee Voting](https://xrpl.org/docs/concepts/consensus-protocol/fee-voting)
+    - [Programmability](./programmability.md)
+    - [Smart Escrows](./smart-escrows.md)
 - **References:**
-    - [fee method][]
-    - [server_info method](../references/server_info.md)
-    - [server_state method](../references/server_state.md)
-    - [subscribe method](../references/subscribe.md)
-    - [FeeSettings entry][]
-    - [SetFee pseudo-transaction][]
+    - [Updated Ledger Entries](../references/updated-ledger-entries.md)
+    - [Updated Transactions](../references/updated-transactions.md)
+    - [Updated API Methods](../references/updated-api-methods.md)
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
 
 <!-- TODO: remove when migrating back to xrpl.org -->
-[SetFee pseudo-transaction]: ../references/setfee.md
-[FeeSettings entry]: ../references/feesettings.md
+[SmartEscrow amendment]: https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html
+[SetFee pseudo-transaction]: ../references/updated-transactions.md#setfee
+[FeeSettings entry]: ../references/updated-ledger-entries.md#feesettings

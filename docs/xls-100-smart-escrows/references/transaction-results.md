@@ -1,10 +1,3 @@
----
-seo:
-    description: Transaction result codes added or changed by the SmartEscrow amendment.
-labels:
-  - Escrow
-  - Transaction Sending
----
 # Transaction Results
 <!-- {% source-link path="src/libxrpl/protocol/TER.cpp" /%} -->
 [[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/protocol/TER.cpp "Source")
@@ -43,8 +36,8 @@ These codes indicate that the transaction was malformed and can't succeed. The s
 
 ## See Also
 
-- [EscrowCreate transaction](./escrowcreate.md#error-cases)
-- [EscrowFinish transaction](./escrowfinish.md#error-cases)
+- [EscrowCreate transaction](./updated-transactions.md#escrowcreate)
+- [EscrowFinish transaction](./updated-transactions.md#escrowfinish)
 - [Smart Function Development](../concepts/smart-function-development.md)
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}

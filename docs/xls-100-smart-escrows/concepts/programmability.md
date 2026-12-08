@@ -1,10 +1,3 @@
----
-seo:
-    description: Extend the XRP Ledger's built-in features with custom code that runs in a WebAssembly engine.
-labels:
-  - Programmability
-  - Escrow
----
 # Programmability
 
 A programmability layer, powered by a WebAssembly (WASM) engine, allows users to extend the core functionality of the ledger with custom code. Currently, the only extensible functionality suite is Smart Escrows. Further amendments are expected to fall into two categories:
@@ -23,7 +16,7 @@ A programmability layer, powered by a WebAssembly (WASM) engine, allows users to
 
 A smart feature attaches a small piece of compiled WASM code, called a _smart function_, to a ledger entry. The code is stored in the ledger entry's `Bytecode` field when the entry is created and can't be changed afterward. When a specific transaction acts on that ledger entry, the server runs the smart function as part of processing the transaction, and the function's result helps decide the outcome of the transaction.
 
-For example, a [smart escrow](./escrow.md#smart-escrows) stores a smart function in its `Escrow` entry. When someone sends an [EscrowFinish transaction][] for that escrow, the server processes the transaction as follows:
+For example, a [smart escrow](./smart-escrows.md) stores a smart function in its `Escrow` entry. When someone sends an [EscrowFinish transaction][] for that escrow, the server processes the transaction as follows:
 
 1. The server performs all of the transaction's usual checks, such as confirming that the escrow's `FinishAfter` time has passed and that any crypto-condition is fulfilled.
 2. The server starts a new, isolated instance of the WASM engine and loads the escrow's smart function.
@@ -143,7 +136,7 @@ For an overview of the development workflow, best practices, and sample code, se
 ## See Also
 
 - **Concepts:**
-    - [Escrow](./escrow.md)
+    - [Smart Escrows](./smart-escrows.md)
     - [Smart Function Development](./smart-function-development.md)
     - [Fee Voting](./fee-voting.md)
 - **Tutorials:**
@@ -160,7 +153,7 @@ For an overview of the development workflow, best practices, and sample code, se
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
 
 <!-- TODO: remove when migrating back to xrpl.org -->
-[Escrow entry]: ../references/escrow-entry.md
-[EscrowCreate transaction]: ../references/escrowcreate.md
-[EscrowFinish transaction]: ../references/escrowfinish.md
-[FeeSettings entry]: ../references/feesettings.md
+[Escrow entry]: ../references/updated-ledger-entries.md#escrow
+[EscrowCreate transaction]: ../references/updated-transactions.md#escrowcreate
+[EscrowFinish transaction]: ../references/updated-transactions.md#escrowfinish
+[FeeSettings entry]: ../references/updated-ledger-entries.md#feesettings
