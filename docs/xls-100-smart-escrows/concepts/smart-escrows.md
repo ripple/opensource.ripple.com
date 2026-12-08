@@ -34,9 +34,7 @@ Each time the smart function runs, it can read the `Data` field and write a new 
 
 ## Gas
 
-Running a smart function uses computing resources, measured in units of _gas_. When you finish a smart escrow, your EscrowFinish transaction must include a `Gas` field specifying the maximum amount of gas that the smart function can use. You pay for the full amount as part of the [transaction cost][], even if the smart function uses less. If the smart function runs out of gas before it finishes, the transaction fails with `tecOUT_OF_GAS`.
-
-After the smart function runs, the transaction metadata includes a `GasUsed` field, which you can use to choose a `Gas` value for future transactions. For more information, see [Gas Costs](./programmability.md#gas-costs).
+An EscrowFinish transaction for a smart escrow must include a `Gas` field with the maximum amount of gas the smart function can use. You pay for the full amount, even if the smart function uses less. For how gas works, see [Gas Costs](./programmability.md#gas-costs).
 
 ## Required expiration
 
@@ -76,12 +74,9 @@ For the exact formulas, see [Updated Transactions](../references/updated-transac
 
 ## Limitations
 
-- A smart function can only read ledger data. It can't send transactions or change ledger entries other than its own escrow's `Data` field.
-- The size of a smart function is limited by the network's bytecode size limit, which is 100 KB by default.
-- A single EscrowFinish transaction can only allow up to the network's gas limit, which is 1 million gas by default.
-- Validators can temporarily disable creating and finishing smart escrows through [fee voting](./fee-voting.md). Canceling expired smart escrows is never disabled.
-
-For the complete list of limits, see [Programmability](./programmability.md#limits).
+- A smart escrow can't move funds anywhere except to its destination, through the normal escrow process. Its smart function can only read ledger data and update the escrow's own `Data` field. For the full list, see [Capabilities and limitations](./programmability.md#capabilities-and-limitations).
+- The size of the smart function and the gas each EscrowFinish transaction can use are limited. For details, see [Limits](./programmability.md#limits).
+- Validators can temporarily disable creating and finishing smart escrows. Canceling expired smart escrows is never disabled. For details, see [Disabling Smart Functions](./fee-voting.md#disabling-smart-functions).
 
 ## See Also
 

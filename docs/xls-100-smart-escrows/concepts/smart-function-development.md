@@ -49,18 +49,13 @@ A smart function is a compiled WASM module. For a smart escrow, the module must 
 - It can't have a start function.
 - Its memory can't exceed 128 pages (8 MiB), and its tables can't exceed 1,024 elements.
 - It can't have more than 256 imports or 256 exports.
-- Its size must not exceed the network's bytecode size limit, which is 100,000 bytes by default.
+- Its size must not exceed the network's bytecode size limit. For details, see [Limits](./programmability.md#limits).
 
 The [EscrowCreate transaction][] checks most of these requirements and fails with `temINVALID_BYTECODE` or another error if the module doesn't meet them. For the full list, see [EscrowCreate Error Cases](../references/updated-transactions.md#escrowcreate). Some problems, such as a module that calls host functions but doesn't export its memory, can only be detected when the smart function runs; in that case, EscrowFinish transactions fail with `tecFAILED_PROCESSING` until the escrow expires.
 
 ### Return values
 
-The value returned by `escrow_finish` determines whether the escrow finishes:
-
-| Return Value | Result |
-|:-------------|:-------|
-| Positive (`1` or greater) | The escrow can finish, as long as its other release conditions are met. |
-| `0` or negative | The EscrowFinish transaction fails with `tecBYTECODE_REJECTED`. The escrow stays in the ledger. |
+A positive return value from `escrow_finish` lets the escrow finish; `0` or a negative value rejects the transaction. For details, see [How smart escrows work](./smart-escrows.md#how-smart-escrows-work).
 
 The return value is recorded in the `VMReturnCode` field of the transaction metadata, so you can use different values to indicate _why_ the smart function rejected a transaction. For example, the Rust library's error types return negative error codes from failed host function calls, which makes it easier to debug a rejected transaction.
 
@@ -110,7 +105,7 @@ Host function calls can fail. For example, a ledger entry might not exist, or a 
 
 ### Only rely on ledger-derived values
 
-Every server must reach the same result, so smart functions can't access clocks, randomness, or external data. For time-based logic, use the parent ledger close time or ledger index from the host functions. For external data, such as prices, read it from ledger entries such as [price oracles](https://xrpl.org/docs/concepts/decentralized-storage/price-oracles).
+Smart functions can't access clocks, randomness, or external data. For time-based logic, use the parent ledger close time or ledger index from the host functions. For external data, such as prices, read it from ledger entries such as [price oracles](https://xrpl.org/docs/concepts/decentralized-storage/price-oracles).
 
 ### Design your `Data` format carefully
 
@@ -119,7 +114,7 @@ The `Data` field is the only way for a smart escrow to keep state between runs, 
 - Use a compact binary encoding that you control.
 - Consider including a version number, since the smart function can't be updated after the escrow is created.
 - Don't store the opaque 12-byte float format from the float host functions. Store a mantissa and exponent as integers instead, and convert them back when you need them.
-- Remember that changes to `Data` are saved when the smart function _rejects_ a transaction, but discarded if it fails with an error.
+- Make sure your smart function handles `Data` it wrote during an earlier rejected attempt, since changes are saved when it rejects a transaction. For details, see [Escrow data](./smart-escrows.md#escrow-data).
 
 ### Plan for failure
 

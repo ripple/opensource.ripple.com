@@ -16,12 +16,14 @@ A programmability layer, powered by a WebAssembly (WASM) engine, allows users to
 
 A smart feature attaches a small piece of compiled WASM code, called a _smart function_, to a ledger entry. The code is stored in the ledger entry's `Bytecode` field when the entry is created and can't be changed afterward. When a specific transaction acts on that ledger entry, the server runs the smart function as part of processing the transaction, and the function's result helps decide the outcome of the transaction.
 
-For example, a [smart escrow](./smart-escrows.md) stores a smart function in its `Escrow` entry. When someone sends an [EscrowFinish transaction][] for that escrow, the server processes the transaction as follows:
+When a transaction triggers a smart function, the server processes it as follows:
 
-1. The server performs all of the transaction's usual checks, such as confirming that the escrow's `FinishAfter` time has passed and that any crypto-condition is fulfilled.
-2. The server starts a new, isolated instance of the WASM engine and loads the escrow's smart function.
+1. The server performs the transaction's usual checks.
+2. The server starts a new, isolated instance of the WASM engine and loads the smart function from the ledger entry.
 3. The smart function runs. It uses _host functions_ to read data from the transaction and the ledger.
-4. The smart function returns a 32-bit integer. If the value is positive, the server finishes the escrow. Otherwise, the transaction fails and the escrow stays in the ledger.
+4. The smart function returns a 32-bit integer. Each smart feature defines what the value means.
+
+For example, a [smart escrow](./smart-escrows.md) stores a smart function in its `Escrow` entry, which runs when someone sends an [EscrowFinish transaction][] for that escrow. A positive return value lets the escrow finish. For details, see [How smart escrows work](./smart-escrows.md#how-smart-escrows-work).
 
 Every server in the network runs the smart function independently and must reach exactly the same result, so smart functions are _deterministic_: given the same transaction and ledger state, they always produce the same output and use the same amount of gas.
 
@@ -82,7 +84,7 @@ The conversion between units of gas and XRP is set by the network's `GasPrice`, 
 floor(gas_allowance × GasPrice ÷ 1,000,000) + 1
 ```
 
-Uploading a smart function also has a cost. A transaction that creates a ledger entry with a smart function, such as an [EscrowCreate transaction][], has a higher transaction cost based on the size of the bytecode, and the ledger entry counts as more items toward the owner's [reserve requirement][reserves].
+Uploading a smart function also has a cost. A transaction that creates a ledger entry with a smart function, such as an [EscrowCreate transaction][], has a higher transaction cost based on the size of the bytecode, and the ledger entry counts as more items toward the owner's [reserve requirement][reserves]. For smart escrows, see [Costs](./smart-escrows.md#costs).
 
 
 ## Limits
@@ -107,8 +109,8 @@ The programmability layer includes several safeguards in case a smart function, 
 
 - **Sandboxing:** Smart functions run in an isolated WASM engine with no access to the server's system resources. They can only interact with the ledger through host functions, which can't write to any ledger data except the smart function's own `Data` field.
 - **Deterministic configuration:** All servers use the same WASM engine ([Wasmi](https://github.com/wasmi-labs/wasmi)), the same version, and the same configuration, so they all calculate the same results and gas costs.
-- **Mandatory expiration:** Every smart escrow must have an expiration time (`CancelAfter`). If its smart function never returns success, whether intentionally or because of a bug, the escrow eventually expires and the funds can be returned to the sender.
-- **Emergency shutoff:** Validators can disable smart functions without an amendment by voting the gas limit or bytecode size limit to `0`. For details, see [Fee Voting](./fee-voting.md).
+- **Mandatory expiration:** Every smart escrow must have an expiration time, so funds can't be locked forever by a smart function that never returns success. For details, see [Required expiration](./smart-escrows.md#required-expiration).
+- **Emergency shutoff:** Validators can disable smart functions without an amendment. For details, see [Disabling Smart Functions](./fee-voting.md#disabling-smart-functions).
 
 
 ## Comparison with other platforms
