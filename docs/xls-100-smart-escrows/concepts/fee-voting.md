@@ -20,9 +20,9 @@ The parameters you can set are as follows:
 | `reference_fee` | The **reference transaction cost.** This is the amount of XRP, in _drops_ (1 XRP = 1 million drops.), that must be destroyed to send the reference transaction, the cheapest possible transaction. The actual transaction cost is a multiple of this value, scaled dynamically based on the load of individual servers. | `10` (0.00001 XRP) |
 | `account_reserve` | The **base account reserve.** This is the minimum amount of XRP, in _drops_, that an account must hold in reserve, which is also the minimum requirement to fund a new account. | `1000000` ({% $env.PUBLIC_BASE_RESERVE %}) |
 | `owner_reserve` | The **owner reserve increment.** This is how much more XRP, in _drops_, that an account must hold for _each_ object it owns in the ledger. | `200000` ({% $env.PUBLIC_OWNER_RESERVE %}) |
-| `bytecode_size_limit` | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](./escrow.md#smart-escrows). Valid values are `0` to `200000`. If the network votes this value to `0`, no one can create new smart escrows, but existing smart escrows can still be finished. {% amendment-disclaimer name="SmartEscrow" /%} | `100000` (100 KB) |
-| `gas_limit` | The maximum amount of gas that a single transaction can allow a [smart function](./programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Valid values are `0` to `2000000`. If the network votes this value to `0`, smart functions are disabled entirely: no one can create new smart escrows or finish existing ones until the limit is raised again. Existing smart escrows can still be canceled after they expire. {% amendment-disclaimer name="SmartEscrow" /%} | `1000000` (1 million gas) |
-| `gas_price` | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`; gas can't be free. {% amendment-disclaimer name="SmartEscrow" /%} | `1000000` (1 drop per gas) |
+| `bytecode_size_limit` | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](./escrow.md#smart-escrows). Valid values are `0` to `200000`. If the network votes this value to `0`, no one can create new smart escrows, but existing smart escrows can still be finished. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `100000` (100 KB) |
+| `gas_limit` | The maximum amount of gas that a single transaction can allow a [smart function](./programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Valid values are `0` to `2000000`. If the network votes this value to `0`, smart functions are disabled entirely: no one can create new smart escrows or finish existing ones until the limit is raised again. Existing smart escrows can still be canceled after they expire. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `1000000` (1 million gas) |
+| `gas_price` | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`; gas can't be free. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> | `1000000` (1 drop per gas) |
 
 <!-- RESERVES_REMINDER: update recommendations in drops if reserves change -->
 
@@ -65,7 +65,7 @@ Before the [XRPFees amendment][], the maximum possible values for the fees was l
 
 On Mainnet and any other networks with the XRPFees amendment enabled, all three fees can now be set to any valid amount of XRP.
 
-The smart function settings have the following limits, which are part of the protocol and can only be changed by an amendment: {% amendment-disclaimer name="SmartEscrow" /%}
+The smart function settings have the following limits, which are part of the protocol and can only be changed by an amendment: <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 | Parameter             | Minimum Value | Maximum Value |
 |:----------------------|:--------------|:--------------|

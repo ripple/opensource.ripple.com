@@ -9,7 +9,7 @@ labels:
 
 This tutorial shows you how to create a [smart escrow](../concepts/escrow.md#smart-escrows) whose funds can only be released by a designated notary account. You build a smart function in Rust, attach it to an escrow on the WASM Devnet, and then finish the escrow with EscrowFinish transactions: first from an account that isn't the notary, which the smart function rejects, and then from the notary, which succeeds.
 
-{% amendment-disclaimer name="SmartEscrow" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 
 ## Goals

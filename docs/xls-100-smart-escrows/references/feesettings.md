@@ -5,7 +5,7 @@ labels:
   - Fees
 ---
 # FeeSettings
-[[Source]](https://github.com/XRPLF/rippled/blob/a5d238e7d4fa6ef2b539b759d58744d0a1c33c0c/include/xrpl/protocol/detail/ledger_entries.macro#L297-L309 "Source")
+[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/include/xrpl/protocol/detail/ledger_entries.macro#L302-L319 "Source")
 
 The `FeeSettings` entry contains the current base [transaction cost][] and [reserve amounts][reserves] as determined by [fee voting](../concepts/fee-voting.md). Each ledger version contains **at most one** `FeeSettings` entry.
 
@@ -56,13 +56,13 @@ The fields of the `FeeSettings` ledger entry depend on whether the [XRPFees amen
 | Name                    | JSON Type | [Internal Type][] | Required? | Description            |
 |:------------------------|:----------|:------------------|:----------|:-----------------------|
 | `BaseFeeDrops`          | String    | Amount            | Yes       | The [transaction cost][] of the "reference transaction" in drops of XRP. |
-| `BytecodeSizeLimit`     | Number    | UInt32            | No        | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](../concepts/escrow.md#smart-escrows). Can be up to 200,000. A value of `0` means new smart escrows can't be created. {% amendment-disclaimer name="SmartEscrow" /%} |
-| `GasLimit`              | Number    | UInt32            | No        | The maximum amount of gas that a single transaction can allow a [smart function](../concepts/programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Can be up to 2,000,000. A value of `0` means smart functions can't be created or run. {% amendment-disclaimer name="SmartEscrow" /%} |
-| `GasPrice`              | Number    | UInt32            | No        | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`. {% amendment-disclaimer name="SmartEscrow" /%} |
+| `BytecodeSizeLimit`     | Number    | UInt32            | No        | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](../concepts/escrow.md#smart-escrows). Can be up to 200,000. A value of `0` means new smart escrows can't be created. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> |
+| `GasLimit`              | Number    | UInt32            | No        | The maximum amount of gas that a single transaction can allow a [smart function](../concepts/programmability.md) to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. Can be up to 2,000,000. A value of `0` means smart functions can't be created or run. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> |
+| `GasPrice`              | Number    | UInt32            | No        | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. The minimum value is `1`. <!-- {% amendment-disclaimer name="SmartEscrow" /%} --> |
 | `ReserveBaseDrops`      | String    | Amount            | Yes       | The [base reserve][reserves] for an account in the XRP Ledger, as drops of XRP. |
 | `ReserveIncrementDrops` | String    | Amount            | Yes       | The incremental [owner reserve][reserves] for owning objects, as drops of XRP. |
-| `PreviousTxnID`         | String    | UInt256           | No        | The identifying hash of the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
-| `PreviousTxnLgrSeq`     | Number    | UInt32            | No        | The [index of the ledger][Ledger Index] that contains the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
+| `PreviousTxnID`         | String    | UInt256           | No        | The identifying hash of the transaction that most recently modified this entry. <!-- {% amendment-disclaimer name="fixPreviousTxnID" /%} --> |
+| `PreviousTxnLgrSeq`     | Number    | UInt32            | No        | The [index of the ledger][Ledger Index] that contains the transaction that most recently modified this entry. <!-- {% amendment-disclaimer name="fixPreviousTxnID" /%} --> |
 
 The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields are added when the SmartEscrow amendment becomes enabled, with the following default values. After that, [fee voting](../concepts/fee-voting.md) can change them.
 
@@ -82,8 +82,8 @@ The `PreviousTxnID` and `PreviousTxnLgrSeq` fields are added the first time the 
 | `ReferenceFeeUnits` | Number    | UInt32            | Yes       | The `BaseFee` translated into "fee units". |
 | `ReserveBase`       | Number    | UInt32            | Yes       | The [base reserve][reserves] for an account in the XRP Ledger, as drops of XRP. |
 | `ReserveIncrement`  | Number    | UInt32            | Yes       | The incremental [owner reserve][reserves] for owning objects, as drops of XRP. |
-| `PreviousTxnID`     | String    | UInt256           | No        | The identifying hash of the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
-| `PreviousTxnLgrSeq` | Number    | UInt32            | No        | The [index of the ledger][Ledger Index] that contains the transaction that most recently modified this entry. {% amendment-disclaimer name="fixPreviousTxnID" /%} |
+| `PreviousTxnID`     | String    | UInt256           | No        | The identifying hash of the transaction that most recently modified this entry. <!-- {% amendment-disclaimer name="fixPreviousTxnID" /%} --> |
+| `PreviousTxnLgrSeq` | Number    | UInt32            | No        | The [index of the ledger][Ledger Index] that contains the transaction that most recently modified this entry. <!-- {% amendment-disclaimer name="fixPreviousTxnID" /%} --> |
 
 {% admonition type="danger" name="Warning" %}The JSON format for this ledger entry type is unusual. The `BaseFee`, `ReserveBase`, and `ReserveIncrement` indicate drops of XRP but ***not*** in the usual format for [specifying XRP][Currency Amount].{% /admonition %}
 

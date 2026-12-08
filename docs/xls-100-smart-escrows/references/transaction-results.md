@@ -6,11 +6,12 @@ labels:
   - Transaction Sending
 ---
 # Transaction Results
-{% source-link path="src/libxrpl/protocol/TER.cpp" /%}
+<!-- {% source-link path="src/libxrpl/protocol/TER.cpp" /%} -->
+[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/protocol/TER.cpp "Source")
 
 The SmartEscrow amendment adds the following [transaction result codes][] and changes the meaning of one existing code. For the complete list of result codes, see [Transaction Results](https://xrpl.org/docs/references/protocol/transactions/transaction-results).
 
-{% amendment-disclaimer name="SmartEscrow" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 ## tec Codes
 

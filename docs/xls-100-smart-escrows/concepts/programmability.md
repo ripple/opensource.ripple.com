@@ -16,7 +16,7 @@ A programmability layer, powered by a WebAssembly (WASM) engine, allows users to
 
 [The XLS-102 standard](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html) specifies the WASM engine to power both smart features and smart contracts.
 
-{% amendment-disclaimer name="SmartEscrow" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 
 ## How smart features work

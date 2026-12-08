@@ -5,11 +5,12 @@ labels:
   - Core Server
 ---
 # subscribe
-{% source-link path="src/xrpld/app/misc/NetworkOPs.cpp" /%}
+<!-- {% source-link path="src/xrpld/app/misc/NetworkOPs.cpp" /%} -->
+[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
 
 The `subscribe` method requests periodic notifications from the server when certain events happen. For the full reference, see [subscribe method](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/subscription-methods/subscribe).
 
-{% amendment-disclaimer name="SmartEscrow" mode="updated" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
 
 ## Ledger Stream
 

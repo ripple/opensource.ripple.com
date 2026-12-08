@@ -11,7 +11,7 @@ Traditionally, an escrow is a contract between two parties to facilitate financi
 
 The XRP Ledger takes escrow a step further, replacing the third party with an automated system built into the ledger. An escrow locks up XRP or fungible tokens, which can't be used or destroyed until conditions are met. With smart escrows, those conditions can include custom logic that you write yourself.
 
-{% amendment-disclaimer name="SmartEscrow" mode="updated" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
 
 ## Types of escrow
 
@@ -20,7 +20,7 @@ The XRP Ledger supports the following types of escrow:
 - **Time-based escrow:** Funds only become available after a certain amount of time passes.
 - **Conditional escrow:** This escrow is created with a corresponding condition and fulfillment. The condition serves as a lock on the funds and won't release until the correct fulfillment key is provided.
 - **Combination escrow:** This escrow combines the features of time-based and conditional escrow. The escrow is completely inaccessible until the specified time passes, after which the funds can be released by providing the correct fulfillment.
-- **Smart escrow:** This escrow has a custom _smart function_ that decides whether the escrow can be released. A smart escrow can also have a finish-after time, a crypto-condition, or both. {% amendment-disclaimer name="SmartEscrow" /%}
+- **Smart escrow:** This escrow has a custom _smart function_ that decides whether the escrow can be released. A smart escrow can also have a finish-after time, a crypto-condition, or both. <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 If an escrow has more than one release condition, _all_ of them must be met for the escrow to finish. For example, a smart escrow with a crypto-condition can only finish if the transaction provides the correct fulfillment _and_ the smart function returns success.
 

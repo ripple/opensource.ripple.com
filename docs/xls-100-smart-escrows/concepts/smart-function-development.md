@@ -11,7 +11,7 @@ A _smart function_ is WebAssembly (WASM) code that runs in the XRP Ledger's [pro
 
 For Rust-specific setup instructions, API documentation, and a step-by-step guide to writing your first smart function, see the **[XRPL WebAssembly Standard Library Documentation](https://ripple.github.io/xrpl-wasm-stdlib/xrpl_common_stdlib/guide/index.html)**.
 
-{% amendment-disclaimer name="SmartEscrow" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 
 ## Tools

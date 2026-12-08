@@ -5,11 +5,12 @@ labels:
   - Transaction Sending
 ---
 # simulate
-{% source-link path="src/xrpld/rpc/handlers/transaction/Simulate.cpp" /%}
+<!-- {% source-link path="src/xrpld/rpc/handlers/transaction/Simulate.cpp" /%} -->
+[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/rpc/handlers/transaction/Simulate.cpp "Source")
 
 The `simulate` method executes a dry run of any transaction type, so you can preview the results and metadata of a transaction without committing it to the ledger. For the full reference, see [simulate method](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/transaction-methods/simulate).
 
-{% amendment-disclaimer name="SmartEscrow" mode="updated" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
 
 ## Smart Escrow Transactions
 

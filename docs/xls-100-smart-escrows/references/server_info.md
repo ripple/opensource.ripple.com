@@ -5,11 +5,12 @@ labels:
   - Core Server
 ---
 # server_info
-{% source-link path="src/xrpld/app/misc/NetworkOPs.cpp" /%}
+<!-- {% source-link path="src/xrpld/app/misc/NetworkOPs.cpp" /%} -->
+[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
 
 The `server_info` command asks the server for a human-readable version of various information about the `rippled` server being queried. For the full reference, see [server_info method][].
 
-{% amendment-disclaimer name="SmartEscrow" mode="updated" /%}
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
 
 ## Response Format
 
