@@ -22,8 +22,8 @@ The following tools are available for developing smart escrows:
 
 | Tool | Description |
 |:-----|:------------|
-| [`xrpl-escrow-stdlib`](https://crates.io/crates/xrpl-escrow-stdlib) | Rust crate with the smart escrow entry point (`#[smart_escrow]`), context, `Data` field storage helpers, and escrow-specific host functions. |
-| [`xrpl-common-stdlib`](https://crates.io/crates/xrpl-common-stdlib) | Rust crate with type-safe wrappers for all host functions, field access for transactions and ledger entries, and XRPL data types. |
+| [`xrpl-common-stdlib`](https://crates.io/crates/xrpl-common-stdlib) | Rust crate with the smart function entry point macro (`#[smart_escrow]`), type-safe wrappers for all host functions, field access for transactions and ledger entries, and XRPL data types. |
+| [`xrpl-escrow-stdlib`](https://crates.io/crates/xrpl-escrow-stdlib) | Rust crate with the `EscrowFinishContext` and `FinishResult` types, escrow field access, and `Data` field storage helpers. |
 | [`xrpl-stdlib-test-utils`](https://github.com/ripple/xrpl-wasm-stdlib/tree/main/xrpl-stdlib-test-utils) | Rust crate that simulates the host functions, so you can unit test smart function logic with `cargo test` without running a server. |
 | [Smart Escrow Test UI](https://ripple.github.io/xrpl-wasm-stdlib/ui/) | Web interface for uploading compiled smart functions and testing them on a network. |
 | [xrpl.js](https://www.npmjs.com/package/xrpl) (`smart-escrow-experimental` tag) | JavaScript client library with support for the smart escrow transaction fields. |
@@ -50,12 +50,15 @@ A smart function is a compiled WASM module. For a smart escrow, the module must 
 
 - It must export a function named `escrow_finish` that takes no parameters and returns a 32-bit signed integer (`i32`). In Rust, the `#[smart_escrow]` macro generates this export for you.
 - It can only import the host functions that the XRP Ledger provides. For the complete list, see [XLS-102: WASM VM](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#5-extension-host-functions).
-- It must export its linear memory, so that host functions can read and write buffers in it.
+- It must export its linear memory if it calls any host functions, so that host functions can read and write buffers in it.
+- It can only use WebAssembly 1.0 (MVP) features, which is what the `wasm32v1-none` Rust target produces. Later WASM features, such as bulk memory operations, sign-extension instructions, multiple return values, reference types, mutable global imports and exports, and tail calls, are disabled.
 - It can't use WASM floating point instructions. To work with decimal numbers, use the [float host functions](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#58-floats) or integer-based fixed-point math.
-- Its memory and table sizes must be within the WASM engine's limits.
+- It can't have a start function.
+- Its memory can't exceed 128 pages (8 MiB), and its tables can't exceed 1,024 elements.
+- It can't have more than 256 imports or 256 exports.
 - Its size must not exceed the network's bytecode size limit, which is 100,000 bytes by default.
 
-The [EscrowCreate transaction][] checks most of these requirements and fails with `temINVALID_BYTECODE` or another error if the module doesn't meet them. For the full list, see [EscrowCreate Error Cases](../references/escrowcreate.md#error-cases). Some problems, such as a module that doesn't export its memory, can only be detected when the smart function runs; in that case, EscrowFinish transactions fail with `tecFAILED_PROCESSING` until the escrow expires.
+The [EscrowCreate transaction][] checks most of these requirements and fails with `temINVALID_BYTECODE` or another error if the module doesn't meet them. For the full list, see [EscrowCreate Error Cases](../references/escrowcreate.md#error-cases). Some problems, such as a module that calls host functions but doesn't export its memory, can only be detected when the smart function runs; in that case, EscrowFinish transactions fail with `tecFAILED_PROCESSING` until the escrow expires.
 
 ### Return values
 
@@ -79,7 +82,7 @@ A typical workflow for developing a smart escrow is as follows:
 
 1. **Write the smart function.** Start from the [sample code](#sample-code) that is closest to your use case. For a complete walkthrough, see [Create a Smart Escrow](../tutorials/create-a-smart-escrow.md).
 2. **Unit test the logic.** Use `xrpl-stdlib-test-utils` to simulate the transaction, escrow, and ledger entries your smart function reads, and test both the success and rejection paths.
-3. **Build a release binary.** Compile to the `wasm32v1-none` target with a release profile optimized for size. Each byte of bytecode increases the EscrowCreate transaction cost and the escrow's reserve requirement, so smaller binaries are cheaper to deploy.
+3. **Build a release binary.** Compile to the `wasm32v1-none` target with a release profile optimized for size. Each byte of bytecode increases the EscrowCreate transaction cost and the escrow's reserve requirement, so smaller binaries are cheaper to deploy. The WASM engine also charges gas to compile the code each time it runs, so smaller binaries use less gas, too.
 4. **Test on a network.** Create escrows with your smart function on the WASM Devnet or a local server, and finish them with EscrowFinish transactions. Check the `GasUsed` and `VMReturnCode` fields in the transaction metadata.
 5. **Choose a gas allowance.** Use the `GasUsed` values from your tests, including the most expensive code paths, to choose a `Gas` value for EscrowFinish transactions. You pay for the full allowance, so leave a reasonable margin without setting it much higher than necessary.
 6. **Deploy.** Send an EscrowCreate transaction with the hex-encoded binary in the `Bytecode` field, along with a `CancelAfter` time and any other release conditions.
@@ -89,7 +92,7 @@ A typical workflow for developing a smart escrow is as follows:
 
 ### Keep smart functions small and simple
 
-Bytecode size directly affects the cost of creating a smart escrow, and every instruction that runs costs gas. To keep costs down:
+Bytecode size directly affects the cost of creating a smart escrow and the gas used to compile the code on every run, and every instruction that runs costs gas. To keep costs down:
 
 - Enable size optimizations, link-time optimization, and symbol stripping in your release build.
 - Avoid formatting strings or including large constant tables.
@@ -102,7 +105,7 @@ Host function calls are the most expensive operations a smart function can perfo
 - Load each ledger entry once and reuse the result, instead of loading it again every time you need a field.
 - Calculate ledger entry IDs once and store them in local variables.
 - If you need to check a ledger entry's existence, the result of loading it is enough; you don't have to read any fields.
-- A smart function can load at most 256 ledger entries per run.
+- A smart function can hold at most 256 loaded ledger entries at a time.
 
 ### Use fixed-size buffers
 
@@ -141,7 +144,7 @@ The following tools can help you find out why a smart function doesn't behave as
 - **Transaction metadata:** The `VMReturnCode` field shows the value your smart function returned, and the `GasUsed` field shows how much gas it used.
 - **Result codes:** `tecBYTECODE_REJECTED` means your function returned `0` or a negative value; `tecOUT_OF_GAS` means it needed more gas than the transaction allowed; `tecFAILED_PROCESSING` means it trapped or couldn't be instantiated.
 - **Trace host functions:** The `trace` family of host functions write messages to the server's debug log. Traces only appear on a server you run yourself with trace logging enabled, and each trace call costs gas, so remove them from production builds.
-- **Simulation:** The [simulate method](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/transaction-methods/simulate) can run EscrowCreate and EscrowFinish transactions with smart functions, so you can check the result and gas usage before submitting. Servers charge a higher load cost for these requests, so you may hit rate limits sooner on public servers.
+- **Simulation:** The [simulate method](../references/simulate.md) can run EscrowCreate and EscrowFinish transactions with smart functions, so you can check the result and gas usage before submitting. Servers charge a higher load cost for these requests, so you may hit rate limits sooner on public servers.
 
 
 ## Sample code

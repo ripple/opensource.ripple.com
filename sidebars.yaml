@@ -177,6 +177,13 @@
             - page: docs/xls-100-smart-escrows/references/escrowcreate.md
             - page: docs/xls-100-smart-escrows/references/escrowfinish.md
             - page: docs/xls-100-smart-escrows/references/setfee.md
+        - group: Updated API Methods
+          items:
+            - page: docs/xls-100-smart-escrows/references/server_info.md
+            - page: docs/xls-100-smart-escrows/references/server_state.md
+            - page: docs/xls-100-smart-escrows/references/simulate.md
+            - page: docs/xls-100-smart-escrows/references/subscribe.md
+        - page: docs/xls-100-smart-escrows/references/transaction-results.md
     - page: docs/xls-96-confidential-transfers/index.page.tsx
     - page: docs/xls-94-dynamic-mpts/index.page.tsx
     - page: docs/xls-85-token-escrow/index.page.tsx

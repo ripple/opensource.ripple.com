@@ -76,7 +76,7 @@ The smart function uses the following crates from the [XRPL WebAssembly Standard
 {% /tab %}
 {% /tabs %}
 
-The `#[smart_escrow]` macro generates the `escrow_finish` function that the XRP Ledger calls. The function returns `FinishResult::succeed()` (`1`) to release the funds, or `FinishResult::reject()` (`0`) to keep them locked. If the `Data` field doesn't contain an AccountID, it returns `-1` so you can tell the two rejection cases apart in the transaction metadata.
+The `#[smart_escrow]` macro generates the `escrow_finish` function that the XRP Ledger calls. The function returns `FinishResult::succeed()` (`1`) to release the funds, or `FinishResult::reject()` (`0`) to keep them locked. If the `Data` field isn't exactly 20 bytes long, it returns `-1` so you can tell that case apart from a wrong sender in the transaction metadata. If a host function call fails, such as reading a `Data` field that doesn't exist, it returns that host function's negative error code instead.
 
 From the `notary` folder, build the smart function:
 
@@ -128,12 +128,12 @@ Sign and submit the transaction, then save the transaction's `Sequence` number. 
 {% /tab %}
 {% /tabs %}
 
-An EscrowCreate transaction with a smart function has a higher [transaction cost][] than usual: 10 times the base fee, plus 5 drops of XRP per byte of bytecode. For a 1,904-byte smart function with the default base fee, that's at least 100 + 9,520 = 9,620 drops. The escrow also counts as one item toward the owner's [reserve requirement][reserves] for every 500 bytes of bytecode.
+An EscrowCreate transaction with a smart function has a higher [transaction cost][] than usual: 10 times the base fee, plus 5 drops of XRP per byte of bytecode. For a 1,904-byte smart function with the default base fee, that's at least 100 + 9,520 = 9,620 drops. The script prints a slightly higher cost, because xrpl.js adds a small safety margin to the base fee when it autofills the `Fee` field. The escrow also counts as one item toward the owner's [reserve requirement][reserves] for every 500 bytes of bytecode.
 
 
 ### 6. Finish the escrow from a non-notary account
 
-Send an [EscrowFinish transaction][] from the destination account, which isn't the notary. Because the escrow has a smart function, the transaction must include a `Gas` field with the maximum amount of gas the smart function can use. The transaction cost includes the full gas allowance, even if the smart function uses less. With the default gas price, each unit of gas costs 1 drop of XRP.
+Send an [EscrowFinish transaction][] from the destination account, which isn't the notary. Because the escrow has a smart function, the transaction must include a `Gas` field with the maximum amount of gas the smart function can use. The transaction cost includes the full gas allowance, even if the smart function uses less. With the default gas price, each unit of gas costs 1 drop of XRP, so a `Gas` value of 30,000 adds 30,001 drops to the transaction cost.
 
 {% tabs %}
 {% tab label="JavaScript" %}

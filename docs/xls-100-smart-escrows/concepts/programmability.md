@@ -74,6 +74,7 @@ A smart function **can't**:
 
 Since every server in the network must run a smart function to reach the same conclusion about a transaction's outcome, smart functions must not be able to use unbounded compute time or memory. To ensure this is handled fairly and deterministically, the WASM engine measures the work a smart function does in units called _gas_. Gas accumulates from:
 
+- Compiling the smart function's code, in proportion to the code's size. Only the parts of the code that actually run are compiled.
 - Running individual WASM instructions.
 - Memory operations, such as growing the smart function's memory.
 - Calling host functions. Each host function has a fixed gas cost.
@@ -102,8 +103,9 @@ The following table summarizes the limits on smart functions. Validators can adj
 | Gas price | 1 drop per gas | Yes, minimum 0.000001 drop per gas | The cost of each unit of gas. |
 | `Data` field size | 1 KB | No | The maximum size of the data a smart function can store in its ledger entry. |
 | Ledger data per host function call | 1 KB | No | The maximum amount of data that a single host function call can read from or write to the ledger. |
-| Data transfer per host function call | 1 MB | No | The maximum total amount of data passed between the smart function and the server in a single host function call. |
-| Loaded ledger entries | 256 | No | The maximum number of other ledger entries a smart function can load in a single run. |
+| Memory | 8 MiB | No | The maximum size of the smart function's linear memory (128 WASM pages of 64 KiB each). |
+| Data returned to the smart function | 1 MB per run | No | The maximum total amount of data that host functions can write into the smart function's memory in a single run. |
+| Loaded ledger entries | 256 at a time | No | The maximum number of other ledger entries a smart function can hold loaded at the same time. Loading an entry into a slot that's already in use replaces the entry in that slot. |
 
 
 ## Safety mechanisms

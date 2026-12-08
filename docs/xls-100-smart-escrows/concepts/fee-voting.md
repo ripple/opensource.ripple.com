@@ -86,7 +86,9 @@ If a validator's config file specifies a value outside these ranges, the validat
     - [Configure `xrpld`](https://xrpl.org/docs/infrastructure/configuration/index.md)
 - **References:**
     - [fee method][]
-    - [server_info method][]
+    - [server_info method](../references/server_info.md)
+    - [server_state method](../references/server_state.md)
+    - [subscribe method](../references/subscribe.md)
     - [FeeSettings entry][]
     - [SetFee pseudo-transaction][]
 

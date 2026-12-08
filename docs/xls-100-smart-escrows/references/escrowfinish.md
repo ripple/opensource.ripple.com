@@ -43,7 +43,7 @@ Any account may submit an EscrowFinish transaction.
 
 - If the escrow has a `FinishAfter` time, you cannot execute it before this time. Specifically, if the corresponding [EscrowCreate transaction][] specified a `FinishAfter` time that is after the close time of the most recently-closed ledger, the EscrowFinish transaction fails.
 - If the escrow has a `Condition`, you cannot execute it unless you provide a matching `Fulfillment` for the condition.
-- If the escrow has a `Bytecode` field, its smart function must return a positive value for the escrow to finish. The smart function only runs after all other checks pass, including the `FinishAfter` time and crypto-condition. If the smart function returns `0` or a negative value, the transaction fails with `tecBYTECODE_REJECTED` without moving funds, but any changes the smart function made to the escrow's `Data` field are saved. If the smart function runs out of gas or encounters an error, the transaction fails and changes to the `Data` field are discarded. {% amendment-disclaimer name="SmartEscrow" /%}
+- If the escrow has a `Bytecode` field, its smart function must return a positive value for the escrow to finish. The smart function runs after the time, crypto-condition, destination, and deposit authorization checks pass. For token escrows, some checks on delivering the tokens happen after the smart function runs. If the smart function returns `0` or a negative value, the transaction fails with `tecBYTECODE_REJECTED` without moving funds, but any changes the smart function made to the escrow's `Data` field are saved. If the smart function runs out of gas or encounters an error, the transaction fails and changes to the `Data` field are discarded. {% amendment-disclaimer name="SmartEscrow" /%}
 - You cannot execute an escrow after it has expired. Specifically, if the corresponding [EscrowCreate transaction][] specified a `CancelAfter` time that is before the close time of the most recently-closed ledger, the EscrowFinish transaction fails.
 
 {% admonition type="info" name="Note" %}
@@ -52,15 +52,15 @@ On [test networks](https://xrpl.org/docs/concepts/networks-and-servers/parallel-
 
 ## Special Transaction Cost
 
-The minimum [transaction cost][] to submit an EscrowFinish transaction increases if it contains a fulfillment. If the transaction has no fulfillment, the transaction cost is the standard ledger base fee, typically 10 drops. If the transaction contains a fulfillment, the transaction cost is 330 [drops of XRP][] plus another 10 drops for every 16 bytes in size of the preimage. If the validators vote to increase or lower the base fee, the cost per 16 bytes is adjusted accordingly. The exact formula is:
+The minimum [transaction cost][] to submit an EscrowFinish transaction increases if it contains a fulfillment. If the transaction has no fulfillment, the transaction cost is the standard ledger base fee, typically 10 drops. If the transaction contains a fulfillment, the transaction cost is 330 [drops of XRP][] plus another 10 drops for every full 16 bytes in size of the fulfillment. If the validators vote to increase or lower the base fee, the cost per 16 bytes is adjusted accordingly. The exact formula is:
 
 ```
-(32 + ceiling(preimage_size ÷ 16)) × base_fee
+(33 + floor(fulfillment_size ÷ 16)) × base_fee
 ```
 
 - `base_fee` is the base transaction fee (typically 10 drops)
-- `preimage_size` is the size of the fulfillment in bytes
-- `ceiling` is the ceiling function, meaning to round up to the nearest integer
+- `fulfillment_size` is the size of the fulfillment in bytes
+- `floor` is the floor function, meaning to round down to the nearest integer
 
 If the transaction has a `Gas` field, the transaction cost also includes the full gas allowance converted to XRP at the network's current `GasPrice`, rounded down to a whole number of drops, plus 1 drop: {% amendment-disclaimer name="SmartEscrow" /%}
 
@@ -80,14 +80,14 @@ When the escrow to be finished contains a [smart function](../concepts/escrow.md
 
 | Field          | JSON Type | [Internal Type][] | Description |
 |:---------------|:----------|:------------------|:------------|
-| `GasUsed`      | Number    | UInt32            | The amount of gas the smart function used. If the smart function ran out of gas, this is equal to the transaction's `Gas` value. This field is informational only: the transaction cost is based on the `Gas` field, not the gas actually used. |
+| `GasUsed`      | Number    | UInt32            | The amount of gas the smart function used. If the smart function ran out of gas, this is equal to the transaction's `Gas` value. (Servers running older pre-release builds, including WASM Devnet at the time of writing, may report a smaller value or `0` in this case.) This field is informational only: the transaction cost is based on the `Gas` field, not the gas actually used. |
 | `VMReturnCode` | Number    | Int32             | The value returned by the smart function. A positive value means the escrow can finish; `0` or a negative value means the smart function rejected the transaction. Omitted if the smart function didn't return a value, for example because it ran out of gas. |
 
 You can use the `GasUsed` value from a test run to choose an appropriate `Gas` value for future transactions.
 
 ## Error Cases
 
-Besides errors that can occur for all transactions, {% $frontmatter.seo.title %} transactions can result in the following [transaction result codes](https://xrpl.org/docs/references/protocol/transactions/transaction-results/):
+Besides errors that can occur for all transactions, {% $frontmatter.seo.title %} transactions can result in the following [transaction result codes](https://xrpl.org/docs/references/protocol/transactions/transaction-results/). For details on the result codes that the SmartEscrow amendment adds, see [Transaction Results](./transaction-results.md).
 
 | Error Code                 | Description |
 |:---------------------------|:------------|

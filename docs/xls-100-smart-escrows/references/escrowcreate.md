@@ -94,7 +94,7 @@ An escrow with a `Bytecode` field also counts as one item toward the sender's [o
 
 ## Error Cases
 
-Besides errors that can occur for all transactions, {% $frontmatter.seo.title %} transactions can result in the following [transaction result codes](https://xrpl.org/docs/references/protocol/transactions/transaction-results/):
+Besides errors that can occur for all transactions, {% $frontmatter.seo.title %} transactions can result in the following [transaction result codes](https://xrpl.org/docs/references/protocol/transactions/transaction-results/). For details on the result codes that the SmartEscrow amendment adds, see [Transaction Results](./transaction-results.md).
 
 | Error Code              | Description                                  |
 |:------------------------|:---------------------------------------------|
