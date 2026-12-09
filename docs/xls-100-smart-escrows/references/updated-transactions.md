@@ -6,8 +6,6 @@ The [SmartEscrow amendment][] updates the following transactions to support [sma
 
 ## EscrowCreate
 
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/tx/transactors/escrow/EscrowCreate.cpp "Source")
-
 ### New Fields
 
 | Field Name | JSON Type | [Internal Type][] | Required? | Description |
@@ -63,8 +61,6 @@ The resulting escrow also counts as one item toward the sender's [owner reserve]
 For more information about these result codes, see [Transaction Results](./transaction-results.md).
 
 ## EscrowFinish
-
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/tx/transactors/escrow/EscrowFinish.cpp "Source")
 
 ### New Fields
 
@@ -136,8 +132,6 @@ On WASM Devnet, `GasUsed` can report a smaller value or `0` when the smart funct
 For more information about these result codes, see [Transaction Results](./transaction-results.md).
 
 ## SetFee
-
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/tx/transactors/system/Change.cpp "Source")
 
 ### New Fields
 

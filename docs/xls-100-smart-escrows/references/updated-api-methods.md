@@ -6,8 +6,6 @@ The [SmartEscrow amendment][] updates the following API methods.
 
 ## server_info
 
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
-
 ### New Response Fields
 
 When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `closed_ledger` object, if the server doesn't have a validated ledger) in the response includes the following fields:
@@ -40,8 +38,6 @@ These fields use the same values as the `BytecodeSizeLimit`, `GasLimit`, and `Ga
 
 ## server_state
 
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
-
 ### New Response Fields
 
 When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `closed_ledger` object, if the server doesn't have a validated ledger) in the response includes the same `bytecode_size_limit`, `gas_limit`, and `gas_price` fields as `server_info`.
@@ -66,8 +62,6 @@ When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `cl
 
 ## simulate
 
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/rpc/handlers/transaction/Simulate.cpp "Source")
-
 ### Smart Escrow Transactions
 
 You can use the [simulate method](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/transaction-methods/simulate) to run the following transactions, which use the server's WASM engine:
@@ -80,8 +74,6 @@ You can use the [simulate method](https://xrpl.org/docs/references/http-websocke
 Running smart functions is expensive for the server, and a simulated transaction doesn't pay a transaction cost. For that reason, the server charges a higher [load cost](https://xrpl.org/docs/references/http-websocket-apis/api-conventions/rate-limiting) for these requests than for other `simulate` requests. The higher load cost applies to any `simulate` request for an EscrowCreate transaction with a `Bytecode` field or an EscrowFinish transaction with a `Gas` field, even if the request fails before the smart function runs. If you send many of these requests to a public server, you may be rate-limited sooner.
 
 ## subscribe
-
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
 
 ### Ledger Stream
 

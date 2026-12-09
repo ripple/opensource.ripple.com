@@ -1,6 +1,4 @@
 # Transaction Results
-<!-- {% source-link path="src/libxrpl/protocol/TER.cpp" /%} -->
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/libxrpl/protocol/TER.cpp "Source")
 
 The [SmartEscrow amendment][] adds the following [transaction result codes][] and changes the meaning of one existing code. For more information about all result codes, see [Transaction Results][transaction result codes].
 

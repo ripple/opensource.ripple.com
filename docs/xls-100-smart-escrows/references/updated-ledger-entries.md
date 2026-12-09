@@ -6,8 +6,6 @@ The [SmartEscrow amendment][] updates the following ledger entries.
 
 ## Escrow
 
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/include/xrpl/protocol/detail/ledger_entries.macro#L339-L357 "Source")
-
 ### New Fields
 
 | Name       | JSON Type | [Internal Type][] | Required? | Description |
@@ -43,8 +41,6 @@ Finishing or canceling the escrow frees up the reserve.
 ```
 
 ## FeeSettings
-
-[[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/include/xrpl/protocol/detail/ledger_entries.macro#L302-L319 "Source")
 
 ### New Fields
 
