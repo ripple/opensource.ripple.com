@@ -634,3 +634,20 @@ docs/xls-73d/ammclawback:
 /docs/xls-68-sponsored-fees-and-reserves/references/apis/updated-apis:
   to: https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/account-methods/account_objects
   type: 301
+
+# smart escrow docs
+/docs/xls-100-smart-escrows/references/escrowcreate:
+  to: /docs/xls-100-smart-escrows/references/updated-transactions#escrowcreate
+  type: 301
+/docs/xls-100-smart-escrows/references/escrowfinish:
+  to: /docs/xls-100-smart-escrows/references/updated-transactions#escrowfinish
+  type: 301
+/docs/xls-100-smart-escrows/references/setfee:
+  to: /docs/xls-100-smart-escrows/references/updated-transactions#setfee
+  type: 301
+/docs/xls-100-smart-escrows/references/escrow-entry:
+  to: /docs/xls-100-smart-escrows/references/updated-ledger-entries#escrow
+  type: 301
+/docs/xls-100-smart-escrows/references/feesettings:
+  to: /docs/xls-100-smart-escrows/references/updated-ledger-entries#feesettings
+  type: 301

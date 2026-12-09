@@ -1,3 +1,5 @@
 node_modules
 .DS_Store
 _code-samples/*/js/package-lock.json
+_code-samples/**/target
+_code-samples/*/*/Cargo.lock
