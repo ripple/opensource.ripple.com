@@ -2,6 +2,8 @@
 
 The [SmartEscrow amendment][] updates the following API methods.
 
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
+
 ## server_info
 
 [[Source]](https://github.com/XRPLF/rippled/blob/ripple/smart-escrow/src/xrpld/app/misc/NetworkOPs.cpp "Source")
@@ -12,25 +14,27 @@ When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `cl
 
 | Field                 | Type   | Description |
 | :-------------------- | :----- | :---------- |
-| `bytecode_size_limit` | Number | The maximum size, in bytes, of a smart function's WASM code, as set by [fee voting](../concepts/fee-voting.md). |
+| `bytecode_size_limit` | Number | The maximum size, in bytes, of a smart function's WebAssembly (WASM) code, as set by [fee voting](../concepts/fee-voting.md). |
 | `gas_limit`           | Number | The maximum amount of gas that a single transaction can allow a smart function to use, as set by [fee voting](../concepts/fee-voting.md). |
-| `gas_price`           | Number | The cost of gas, in millionths of a drop of XRP per 1 gas, as set by [fee voting](../concepts/fee-voting.md). |
+| `gas_price`           | Number | The cost of gas, in millionths of a drop of XRP per unit of gas, as set by [fee voting](../concepts/fee-voting.md). |
 
-These fields use the same values as the `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of the [FeeSettings entry](./updated-ledger-entries.md#feesettings) in that ledger. Unlike the `base_fee_xrp` and `reserve_*_xrp` fields, they aren't converted to XRP.
+These fields use the same values as the `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of the [FeeSettings entry][] in that ledger. Unlike the `base_fee_xrp` and `reserve_*_xrp` fields, they aren't converted to XRP.
 
-### Example validated_ledger Object
+### Example `validated_ledger` Object
 
 ```json
-"validated_ledger": {
-  "age": 2,
-  "base_fee_xrp": 0.00001,
-  "bytecode_size_limit": 100000,
-  "gas_limit": 1000000,
-  "gas_price": 1000000,
-  "hash": "7F16DFAD4F07938B3917AC4C414CAA662E43037454FD1A558A4FF318D60BBB76",
-  "reserve_base_xrp": 10,
-  "reserve_inc_xrp": 2,
-  "seq": 2137380
+{
+  "validated_ledger": {
+    "age": 2,
+    "base_fee_xrp": 0.00001,
+    "bytecode_size_limit": 100000,
+    "gas_limit": 1000000,
+    "gas_price": 1000000,
+    "hash": "7F16DFAD4F07938B3917AC4C414CAA662E43037454FD1A558A4FF318D60BBB76",
+    "reserve_base_xrp": 10,
+    "reserve_inc_xrp": 2,
+    "seq": 2137380
+  }
 }
 ```
 
@@ -42,19 +46,21 @@ These fields use the same values as the `BytecodeSizeLimit`, `GasLimit`, and `Ga
 
 When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `closed_ledger` object, if the server doesn't have a validated ledger) in the response includes the same `bytecode_size_limit`, `gas_limit`, and `gas_price` fields as `server_info`.
 
-### Example validated_ledger Object
+### Example `validated_ledger` Object
 
 ```json
-"validated_ledger": {
-  "base_fee": 10,
-  "bytecode_size_limit": 100000,
-  "close_time": 850079230,
-  "gas_limit": 1000000,
-  "gas_price": 1000000,
-  "hash": "7F16DFAD4F07938B3917AC4C414CAA662E43037454FD1A558A4FF318D60BBB76",
-  "reserve_base": 10000000,
-  "reserve_inc": 2000000,
-  "seq": 2137380
+{
+  "validated_ledger": {
+    "base_fee": 10,
+    "bytecode_size_limit": 100000,
+    "close_time": 850079230,
+    "gas_limit": 1000000,
+    "gas_price": 1000000,
+    "hash": "7F16DFAD4F07938B3917AC4C414CAA662E43037454FD1A558A4FF318D60BBB76",
+    "reserve_base": 10000000,
+    "reserve_inc": 2000000,
+    "seq": 2137380
+  }
 }
 ```
 
@@ -66,8 +72,8 @@ When the SmartEscrow amendment is enabled, the `validated_ledger` object (or `cl
 
 You can use the [simulate method](https://xrpl.org/docs/references/http-websocket-apis/public-api-methods/transaction-methods/simulate) to run the following transactions, which use the server's WASM engine:
 
-- An [EscrowCreate transaction](./updated-transactions.md#escrowcreate) with a `Bytecode` field. The server checks the WASM module the same way it would for a real transaction, so you can confirm that your smart function is accepted before paying to submit it.
-- An [EscrowFinish transaction](./updated-transactions.md#escrowfinish) with a `Gas` field. The server runs the escrow's smart function, and the simulated metadata includes the `GasUsed` and `VMReturnCode` fields, so you can check the result and choose a `Gas` value before submitting a real transaction.
+- An [EscrowCreate transaction][] with a `Bytecode` field. The server checks the WASM module the same way it would for a real transaction, so you can confirm that your smart function is accepted before paying to submit it.
+- An [EscrowFinish transaction][] with a `Gas` field. The server runs the escrow's smart function, and the simulated metadata includes the `GasUsed` and `VMReturnCode` fields, so you can check the result and choose a `Gas` value before submitting a real transaction.
 
 ### Load Cost
 
@@ -85,9 +91,9 @@ When the SmartEscrow amendment is enabled, the response to a subscription reques
 | :-------------------- | :----- | :---------- |
 | `bytecode_size_limit` | Number | The maximum size, in bytes, of a smart function's WASM code, as of this ledger. |
 | `gas_limit`           | Number | The maximum amount of gas that a single transaction can allow a smart function to use, as of this ledger. |
-| `gas_price`           | Number | The cost of gas, in millionths of a drop of XRP per 1 gas, as of this ledger. |
+| `gas_price`           | Number | The cost of gas, in millionths of a drop of XRP per unit of gas, as of this ledger. |
 
-Example `ledgerClosed` message:
+#### Example `ledgerClosed` Message
 
 ```json
 {
@@ -115,9 +121,6 @@ Messages in the `validations` stream can include the following fields. As with t
 | :-------------------- | :----- | :---------- |
 | `bytecode_size_limit` | Number | _(May be omitted)_ The bytecode size limit, in bytes, that this validator wants to set. |
 | `gas_limit`           | Number | _(May be omitted)_ The gas limit that this validator wants to set. |
-| `gas_price`           | Number | _(May be omitted)_ The gas price, in millionths of a drop per 1 gas, that this validator wants to set. |
+| `gas_price`           | Number | _(May be omitted)_ The gas price, in millionths of a drop per unit of gas, that this validator wants to set. |
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
-
-<!-- TODO: remove when migrating back to xrpl.org -->
-[SmartEscrow amendment]: https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html

@@ -14,6 +14,12 @@
 [credentials]: https://xrpl.org/docs/concepts/decentralized-storage/credentials
 [DynamicMPT amendment]: https://xls.xrpl.org/xls/XLS-0094-dynamic-MPT.html
 [EscrowFinish]: https://xrpl.org/docs/references/protocol/transactions/types/escrowfinish
+[Escrow entry]: /docs/xls-100-smart-escrows/references/updated-ledger-entries.md#escrow
+[EscrowCancel transaction]: https://xrpl.org/docs/references/protocol/transactions/types/escrowcancel
+[EscrowCreate transaction]: /docs/xls-100-smart-escrows/references/updated-transactions.md#escrowcreate
+[EscrowFinish transaction]: /docs/xls-100-smart-escrows/references/updated-transactions.md#escrowfinish
+[FeeSettings entry]: /docs/xls-100-smart-escrows/references/updated-ledger-entries.md#feesettings
+[SetFee pseudo-transaction]: /docs/xls-100-smart-escrows/references/updated-transactions.md#setfee
 [`flags` field]: https://xrpl.org/docs/references/protocol/transactions/common-fields#flags-field
 [Hash]: https://xrpl.org/docs/references/protocol/data-types/basic-data-types#hashes
 [Internal Type]: https://xrpl.org/docs/references/protocol/binary-format/
@@ -35,6 +41,7 @@
 [PermissionedDomainDelete transaction]: /docs/xls-80d-permissioned-domains/permissioneddomaindelete.md
 [reserve requirement]: https://xrpl.org/docs/concepts/accounts/reserves
 [seconds since the Ripple Epoch]: https://xrpl.org/docs/references/protocol/data-types/basic-data-types#specifying-time
+[SmartEscrow amendment]: https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html
 [SHA-512Half]: https://xrpl.org/docs/references/protocol/data-types/basic-data-types#hashes
 [Single Asset Vaults]: https://xrpl.org/docs/concepts/tokens/single-asset-vaults
 [Specifying Ledgers]: https://xrpl.org/docs/references/protocol/data-types/basic-data-types/#specifying-ledgers

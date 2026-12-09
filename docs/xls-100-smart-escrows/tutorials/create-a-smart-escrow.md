@@ -1,6 +1,6 @@
 # Create a Smart Escrow
 
-This tutorial shows you how to create a [smart escrow](../concepts/smart-escrows.md) whose funds can only be released by a designated notary account. You build a smart function in Rust, attach it to an escrow on the WASM Devnet, and then finish the escrow with EscrowFinish transactions: first from an account that isn't the notary, which the smart function rejects, and then from the notary, which succeeds.
+This tutorial shows you how to create a [smart escrow](../concepts/smart-escrows.md) whose funds only a designated notary account can release. You build a smart function in Rust, attach it to an escrow on the WASM Devnet, and then finish the escrow with EscrowFinish transactions: first from an account that isn't the notary, which the smart function rejects, and then from the notary, which succeeds.
 
 <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
@@ -29,7 +29,7 @@ To complete this tutorial, you should:
 - Have [Node.js](https://nodejs.org/) installed. This page uses the smart escrow version of the [xrpl.js library](https://www.npmjs.com/package/xrpl), `5.4.0-smartescrow.0`.
 
 
-## Source code
+## Source Code
 
 You can find the complete source code for this tutorial's examples in the [code samples section of this website's repository](https://github.com/ripple/opensource.ripple.com/tree/main/_code-samples/smart-escrows/). The samples are organized as follows:
 
@@ -51,7 +51,7 @@ npm install
 {% /tab %}
 {% /tabs %}
 
-The Rust dependencies are installed automatically when you build the smart function in the next step.
+Cargo downloads the Rust dependencies when you build the smart function in the next step.
 
 
 ### 2. Build the smart function
@@ -69,15 +69,21 @@ The smart function uses the following crates from the [XRPL WebAssembly Standard
 {% /tab %}
 {% /tabs %}
 
-The `#[smart_escrow]` macro generates the `escrow_finish` function that the XRP Ledger calls. The function returns `FinishResult::succeed()` (`1`) to release the funds, or `FinishResult::reject()` (`0`) to keep them locked. If the `Data` field isn't exactly 20 bytes long, it returns `-1` so you can tell that case apart from a wrong sender in the transaction metadata. If a host function call fails, such as reading a `Data` field that doesn't exist, it returns that host function's negative error code instead.
+The `#[smart_escrow]` macro generates the `escrow_finish` function that the XRP Ledger calls. The function returns `FinishResult::succeed()` (`1`) to release the funds, or `FinishResult::reject()` (`0`) to keep them locked. If the `Data` field isn't exactly 20 bytes long, it returns `-100`. If a host function call fails, such as reading a `Data` field that doesn't exist, it returns that host function's error code, which is between `-1` and `-20`. These distinct values let you tell the rejection reasons apart in the transaction metadata.
 
+{% tabs %}
+{% tab label="Rust" %}
 From the `notary` folder, build the smart function:
 
 ```sh
 cargo build --target wasm32v1-none --release
 ```
 
-The compiled smart function is saved to `target/wasm32v1-none/release/notary.wasm`. The `Cargo.toml` file sets the release profile to optimize for size, which keeps the binary at about 2 KB. Smaller smart functions cost less to deploy.
+Cargo saves the compiled smart function to `target/wasm32v1-none/release/notary.wasm`.
+{% /tab %}
+{% /tabs %}
+
+The `Cargo.toml` file sets the release profile to optimize for size, which keeps the binary at about 2 KB. Smaller smart functions cost less to deploy.
 
 
 ### 3. Set up client and accounts
@@ -93,7 +99,7 @@ To get started, load the compiled smart function, connect to the WASM Devnet, an
 {% /tab %}
 {% /tabs %}
 
-The script converts the smart function to hexadecimal so it can be used in the `Bytecode` field. The WASM Devnet has its own faucet, so the script passes its host name to `fundWallet()`.
+The script converts the smart function to hexadecimal so it can be used in the `Bytecode` field. The WASM Devnet has its own faucet, so the script passes the faucet's host name and path to `fundWallet()`. That faucet handles one request at a time, so the script funds the wallets in sequence.
 
 
 ### 4. Prepare the EscrowCreate transaction
@@ -102,7 +108,7 @@ Create the [EscrowCreate transaction][] object with the following smart escrow f
 
 - `Bytecode`: The compiled smart function, as hexadecimal.
 - `Data`: The notary's AccountID, as hexadecimal. The smart function reads this value when the escrow is finished.
-- `CancelAfter`: The time when the escrow expires. Smart escrows must have an expiration time, so that the funds can be returned to the owner if the smart function never returns success.
+- `CancelAfter`: The time when the escrow expires. Smart escrows must have an expiration time, so that the owner can get the funds back if the smart function never returns success.
 
 {% tabs %}
 {% tab label="JavaScript" %}
@@ -121,12 +127,12 @@ Sign and submit the transaction, then save the transaction's `Sequence` number. 
 {% /tab %}
 {% /tabs %}
 
-An EscrowCreate transaction with a smart function has a higher [transaction cost][] than usual: 10 times the base fee, plus 5 drops of XRP per byte of bytecode. For a 1,904-byte smart function with the default base fee, that's at least 100 + 9,520 = 9,620 drops. The script prints a slightly higher cost, because xrpl.js adds a small safety margin to the base fee when it autofills the `Fee` field. The escrow also counts as one item toward the owner's [reserve requirement][reserves] for every 500 bytes of bytecode.
+An EscrowCreate transaction with a smart function has a higher [transaction cost][] than usual: ten times the base fee, plus five drops of XRP per byte of bytecode. For a 1,900-byte smart function with the default base fee, that's at least 100 + 9,500 = 9,600 drops. The script prints a slightly higher cost, because xrpl.js adds a small safety margin to the base fee when it autofills the `Fee` field. The escrow also counts as one item toward the owner's [reserve requirement][reserves] for every 500 bytes of bytecode.
 
 
 ### 6. Finish the escrow from a non-notary account
 
-Send an [EscrowFinish transaction][] from the destination account, which isn't the notary. Because the escrow has a smart function, the transaction must include a `Gas` field with the maximum amount of gas the smart function can use. The transaction cost includes the full gas allowance, even if the smart function uses less. With the default gas price, each unit of gas costs 1 drop of XRP, so a `Gas` value of 30,000 adds 30,001 drops to the transaction cost.
+Send an [EscrowFinish transaction][] from the destination account, which isn't the notary. Because the escrow has a smart function, the transaction must include a `Gas` field with the maximum amount of gas the smart function can use. The transaction cost includes the full gas allowance, even if the smart function uses less. With the default gas price, each unit of gas costs one drop of XRP, so a `Gas` value of 30,000 adds 30,001 drops to the transaction cost.
 
 {% tabs %}
 {% tab label="JavaScript" %}
@@ -152,7 +158,7 @@ Send the same EscrowFinish transaction from the notary account.
 {% /tab %}
 {% /tabs %}
 
-This time, the smart function returns `1`, so the transaction succeeds, the escrow is deleted, and the 10 XRP are delivered to the destination.
+This time, the smart function returns `1`, so the transaction succeeds, the ledger deletes the escrow, and the destination receives the 10 XRP. The script then prints the destination's balance.
 
 
 ## See Also
@@ -166,14 +172,10 @@ This time, the smart function returns `1`, so the transaction succeeds, the escr
   - [EscrowCreate transaction][]
   - [EscrowFinish transaction][]
   - [Escrow entry][]
+  - [Transaction Results](../references/transaction-results.md)
 
 **External**:
   - [XRPL WebAssembly Standard Library Documentation](https://ripple.github.io/xrpl-wasm-stdlib/xrpl_common_stdlib/guide/index.html)
   - [Smart escrow examples in the xrpl-wasm-stdlib repository](https://github.com/ripple/xrpl-wasm-stdlib/tree/main/examples/smart-escrows)
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
-
-<!-- TODO: remove when migrating back to xrpl.org -->
-[Escrow entry]: ../references/updated-ledger-entries.md#escrow
-[EscrowCreate transaction]: ../references/updated-transactions.md#escrowcreate
-[EscrowFinish transaction]: ../references/updated-transactions.md#escrowfinish

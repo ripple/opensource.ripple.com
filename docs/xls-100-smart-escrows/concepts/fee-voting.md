@@ -2,19 +2,21 @@
 
 The [SmartEscrow amendment][] adds three settings to [fee voting](https://xrpl.org/docs/concepts/consensus-protocol/fee-voting), so that validators can control the cost and limits of running [smart functions](./programmability.md). The voting process itself doesn't change: validators vote on these settings alongside the reference transaction cost and reserves, and the network adopts the median of trusted validators' preferences.
 
+<!-- {% amendment-disclaimer name="SmartEscrow" mode="updated" /%} -->
+
 ## New Voting Parameters
 
 [Validator](https://xrpl.org/docs/infrastructure/configuration/server-modes/run-xrpld-as-a-validator) operators can set their preferred values for the following parameters in the `[voting]` stanza of the `xrpld.cfg` file:
 
 | Parameter             | Description | Default Value |
 | :-------------------- | :---------- | :------------ |
-| `bytecode_size_limit` | The maximum size, in bytes, of a WASM smart function, such as the `Bytecode` field of a [smart escrow](./smart-escrows.md). | `100000` (100 KB) |
-| `gas_limit`           | The maximum amount of gas that a single transaction can allow a smart function to use. Gas is a measure of the computing resources (including CPU and memory) used by smart function code, as defined by the WASM engine. | `1000000` (1 million gas) |
-| `gas_price`           | The cost of gas, in millionths of a drop of XRP per 1 gas. For example, a value of `1000000` (1 million) means that 1 gas costs 1 drop of XRP. | `1000000` (1 drop per gas) |
+| `bytecode_size_limit` | The maximum size, in bytes, of a WebAssembly (WASM) smart function, such as the `Bytecode` field of a [smart escrow](./smart-escrows.md). | `100000` (100,000 bytes) |
+| `gas_limit`           | The maximum amount of [gas](./programmability.md#gas-costs) that a single transaction can allow a smart function to use. | `1000000` (one million gas) |
+| `gas_price`           | The cost of gas, in millionths of a drop of XRP per unit of gas. For example, a value of `1000000` (one million) means that one unit of gas costs one drop of XRP. | `1000000` (one drop per unit of gas) |
 
 For example:
 
-```
+```ini
 [voting]
 reference_fee = 10
 account_reserve = 1000000
@@ -28,26 +30,26 @@ When the SmartEscrow amendment becomes enabled, the network starts with the defa
 
 ## Limits
 
-Unlike the reference transaction cost and reserves, the smart function settings have fixed limits, which are part of the protocol and can only be changed by an amendment:
+Unlike the reference transaction cost and reserves, the smart function settings have fixed limits. These limits are part of the protocol, and only an amendment can change them:
 
 | Parameter             | Minimum Value | Maximum Value |
 | :-------------------- | :------------ | :------------ |
-| `bytecode_size_limit` | `0`           | `200000` (200 KB) |
-| `gas_limit`           | `0`           | `2000000` (2 million gas) |
-| `gas_price`           | `1`           | 2<sup>32</sup> - 1 |
+| `bytecode_size_limit` | `0`           | `200000` (200,000 bytes) |
+| `gas_limit`           | `0`           | `2000000` (two million gas) |
+| `gas_price`           | `1`           | `4294967295` |
 
 If a validator's config file specifies a value outside these ranges, the validator ignores that value and votes for the default instead. The minimum `gas_price` of `1` means that gas can never be free.
 
 ## Disabling Smart Functions
 
-Validators can temporarily disable smart functions without an amendment by voting a limit to `0`:
+Validators can temporarily disable smart functions without an amendment by voting to set one of these limits to `0`:
 
 | Setting                     | Effect |
 | :-------------------------- | :----- |
-| `bytecode_size_limit` = `0` | No one can create new smart escrows. Existing smart escrows can still be finished. |
+| `bytecode_size_limit` = `0` | No one can create new smart escrows. Anyone can still finish existing smart escrows. |
 | `gas_limit` = `0`           | Smart functions are disabled entirely. No one can create new smart escrows or finish existing ones. |
 
-In both cases, transactions that are blocked fail with `temTEMP_DISABLED`, and smart escrows that have expired can still be canceled with an [EscrowCancel transaction](https://xrpl.org/docs/references/protocol/transactions/types/escrowcancel). Smart functions become available again when the network votes the limit back above `0`.
+In both cases, blocked transactions fail with `temTEMP_DISABLED`, and anyone can still cancel expired smart escrows with an [EscrowCancel transaction][]. Smart functions become available again when the network votes the limit back above `0`.
 
 ## Precautions
 
@@ -62,9 +64,9 @@ The current values of the smart function settings appear in:
 
 - The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of the [FeeSettings entry][].
 - The `BytecodeSizeLimit`, `GasLimit`, and `GasPrice` fields of [SetFee pseudo-transactions][SetFee pseudo-transaction]. After the SmartEscrow amendment is enabled, every SetFee pseudo-transaction includes all three fields, even if only the transaction cost or reserves changed.
-- The `bytecode_size_limit`, `gas_limit`, and `gas_price` fields of the [server_info](../references/updated-api-methods.md#server_info) and [server_state](../references/updated-api-methods.md#server_state) methods, and the [ledger stream](../references/updated-api-methods.md#subscribe).
+- The `bytecode_size_limit`, `gas_limit`, and `gas_price` fields of the [server_info](../references/updated-api-methods.md#server_info) and [server_state](../references/updated-api-methods.md#server_state) methods, and the [ledger stream](../references/updated-api-methods.md#ledger-stream).
 
-Validators' votes on these settings appear in the [validations stream](../references/updated-api-methods.md#subscribe).
+Validators' votes on these settings appear in the [validations stream](../references/updated-api-methods.md#validations-stream).
 
 ## See Also
 
@@ -78,8 +80,3 @@ Validators' votes on these settings appear in the [validations stream](../refere
     - [Updated API Methods](../references/updated-api-methods.md)
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
-
-<!-- TODO: remove when migrating back to xrpl.org -->
-[SmartEscrow amendment]: https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html
-[SetFee pseudo-transaction]: ../references/updated-transactions.md#setfee
-[FeeSettings entry]: ../references/updated-ledger-entries.md#feesettings

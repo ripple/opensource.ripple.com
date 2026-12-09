@@ -21,8 +21,9 @@ fn notary_finish(ctx: EscrowFinishContext) -> FinishResult {
         Ok(data) => data,
         Err(e) => return e.code().into(),
     };
+    // Use a code outside the host function error range (-1 to -20).
     if data.len != ACCOUNT_ID_LENGTH {
-        return FinishResult::reject_with::<-1>();
+        return FinishResult::reject_with::<-100>();
     }
     let mut notary_bytes = [0u8; ACCOUNT_ID_LENGTH];
     notary_bytes.copy_from_slice(&data.data[..ACCOUNT_ID_LENGTH]);

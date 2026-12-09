@@ -1,18 +1,18 @@
 # Programmability
 
-A programmability layer, powered by a WebAssembly (WASM) engine, allows users to extend the core functionality of the ledger with custom code. Currently, the only extensible functionality suite is Smart Escrows. Further amendments are expected to fall into two categories:
+A programmability layer, powered by a WebAssembly (WASM) engine, allows users to extend the core functionality of the ledger with custom code. Currently, smart escrows are the only feature that uses it. Future amendments are likely to fall into two categories:
 
-- **Smart Features** are core transaction types and ledger entries with specific, limited extensibility in the form of custom functions that run at specific times.
-    - **Smart Escrows** ([XLS-100](https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html)) are the first smart feature to be proposed.
-    - Further smart features, such as "Smart MPTs", are under consideration, pending more detailed analysis.
-- **Smart Contracts** are more full-fledged systems that can encompass an entire suite of functionality to be built and deployed on the blockchain. The draft proposal for smart contracts is [XLS-101](https://xls.xrpl.org/xls/XLS-0101-smart-contracts.html).
+- **Smart features** are core transaction types and ledger entries with specific, limited extensibility in the form of custom functions that run at specific times.
+    - **Smart escrows** ([XLS-100](https://xls.xrpl.org/xls/XLS-0100-smart-escrows.html)) are the first smart feature to be proposed.
+    - Further smart features, such as smart Multi-Purpose Tokens (MPTs), are under consideration, pending more detailed analysis.
+- **Smart contracts** are more full-fledged systems that can encompass an entire suite of functionality to be built and deployed on the blockchain. The draft proposal for smart contracts is [XLS-101](https://xls.xrpl.org/xls/XLS-0101-smart-contracts.html).
 
-[The XLS-102 standard](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html) specifies the WASM engine to power both smart features and smart contracts.
+[XLS-102: WASM VM](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html) specifies the WASM engine that powers both smart features and smart contracts.
 
 <!-- {% amendment-disclaimer name="SmartEscrow" /%} -->
 
 
-## How smart features work
+## How Smart Features Work
 
 A smart feature attaches a small piece of compiled WASM code, called a _smart function_, to a ledger entry. The code is stored in the ledger entry's `Bytecode` field when the entry is created and can't be changed afterward. When a specific transaction acts on that ledger entry, the server runs the smart function as part of processing the transaction, and the function's result helps decide the outcome of the transaction.
 
@@ -23,13 +23,13 @@ When a transaction triggers a smart function, the server processes it as follows
 3. The smart function runs. It uses _host functions_ to read data from the transaction and the ledger.
 4. The smart function returns a 32-bit integer. Each smart feature defines what the value means.
 
-For example, a [smart escrow](./smart-escrows.md) stores a smart function in its `Escrow` entry, which runs when someone sends an [EscrowFinish transaction][] for that escrow. A positive return value lets the escrow finish. For details, see [How smart escrows work](./smart-escrows.md#how-smart-escrows-work).
+For example, a [smart escrow](./smart-escrows.md) stores a smart function in its `Escrow` entry, which runs when someone sends an [EscrowFinish transaction][] for that escrow. A positive return value lets the escrow finish. For more information, see [How Smart Escrows Work](./smart-escrows.md#how-smart-escrows-work).
 
 Every server in the network runs the smart function independently and must reach exactly the same result, so smart functions are _deterministic_: given the same transaction and ledger state, they always produce the same output and use the same amount of gas.
 
-### Host functions
+### Host Functions
 
-A host function is a function that the server provides to smart functions as a WASM import. Host functions are the only way a smart function can interact with the XRP Ledger. They're similar to precompiles on EVM-based chains. The WASM engine provides host functions in the following categories:
+A host function is a function that the server provides to smart functions as a WASM import. Host functions are the only way a smart function can interact with the XRP Ledger. They're similar to precompiles on Ethereum Virtual Machine (EVM) chains. The WASM engine provides host functions in the following categories:
 
 | Category | Capabilities |
 |:---------|:-------------|
@@ -44,16 +44,16 @@ A host function is a function that the server provides to smart functions as a W
 | [Trace](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#59-trace) | Write debugging messages to the server's log. |
 | [Updating fields](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#510-updating-fields) | Write to the `Data` field of the ledger entry that the smart function is attached to. |
 
-Each host function call has a fixed gas cost, listed in the XLS-102 specification. Once a host function is available on the network, its name, parameters, and behavior never change, so smart functions that are already in the ledger keep working. New host functions can be added by future amendments.
+Once a host function is available on the network, its name, parameters, and behavior never change, so smart functions that are already in the ledger keep working. Future amendments can add new host functions.
 
-### Capabilities and limitations
+### Capabilities and Limitations
 
 Smart functions are intentionally limited so that they can't harm the network or other users. A smart function **can**:
 
 - Read any field of the transaction that triggered it.
-- Read any field of the ledger entry it is attached to.
+- Read any field of the ledger entry it's attached to.
 - Read other ledger entries in the current ledger, if it can calculate or is given their IDs.
-- Store up to 1 KB of its own data in the `Data` field of the ledger entry it's attached to.
+- Store up to 1 KiB of its own data in the `Data` field of the ledger entry it's attached to.
 
 A smart function **can't**:
 
@@ -65,26 +65,26 @@ A smart function **can't**:
 - Keep state in memory between runs. Each run starts in a new instance of the WASM engine, so any state that needs to persist must be saved in the `Data` field.
 
 
-## Gas costs
+## Gas Costs
 
 Since every server in the network must run a smart function to reach the same conclusion about a transaction's outcome, smart functions must not be able to use unbounded compute time or memory. To ensure this is handled fairly and deterministically, the WASM engine measures the work a smart function does in units called _gas_. Gas accumulates from:
 
 - Compiling the smart function's code, in proportion to the code's size. Only the parts of the code that actually run are compiled.
 - Running individual WASM instructions.
 - Memory operations, such as growing the smart function's memory.
-- Calling host functions. Each host function has a fixed gas cost.
+- Calling host functions. Each host function has a fixed gas cost, listed in the XLS-102 specification.
 
 A transaction that runs a smart function must specify a maximum amount of gas that the smart function can use, called the _gas allowance_. For example, the [EscrowFinish transaction][] has a `Gas` field for this purpose. The gas allowance is converted to XRP and added to the transaction's minimum [transaction cost][]. Like all transaction costs, this XRP is destroyed.
 
 You pay for the full gas allowance whether or not the smart function uses all of it. Gas isn't refundable. If the smart function needs more gas than the allowance, the WASM engine stops it immediately and the transaction fails with `tecOUT_OF_GAS`; the sender still pays the transaction cost. After a smart function runs, the transaction metadata includes a `GasUsed` field showing how much gas it actually used, which can help you choose an appropriate allowance for future transactions.
 
-The conversion between units of gas and XRP is set by the network's `GasPrice`, in millionths of a drop of XRP per unit of gas. A consensus of validators can change this value through [fee voting](./fee-voting.md). With the default `GasPrice` of `1000000`, 1 gas costs 1 drop of XRP. The exact formula for the extra transaction cost is:
+The conversion between units of gas and XRP is set by the network's `GasPrice` setting, in millionths of a drop of XRP per unit of gas. A consensus of validators can change this value through [fee voting](./fee-voting.md). With the default `GasPrice` of `1000000`, one unit of gas costs one drop of XRP. The exact formula for the extra transaction cost is:
 
-```
+```text
 floor(gas_allowance × GasPrice ÷ 1,000,000) + 1
 ```
 
-Uploading a smart function also has a cost. A transaction that creates a ledger entry with a smart function, such as an [EscrowCreate transaction][], has a higher transaction cost based on the size of the bytecode, and the ledger entry counts as more items toward the owner's [reserve requirement][reserves]. For smart escrows, see [Costs](./smart-escrows.md#costs).
+Uploading a smart function also has a cost. A transaction that creates a ledger entry with a smart function, such as an [EscrowCreate transaction][], has a higher transaction cost based on the size of the bytecode, and the ledger entry counts as more items toward the owner's [reserve requirement][reserves]. For more information about smart escrow costs, see [Costs](./smart-escrows.md#costs).
 
 
 ## Limits
@@ -95,29 +95,29 @@ The following table summarizes the limits on smart functions. Validators can adj
 |:------|:--------------|:------------|:------------|
 | Bytecode size | 100,000 bytes | Yes, up to 200,000 bytes | The maximum size of a smart function's compiled WASM code. |
 | Gas per transaction | 1,000,000 gas | Yes, up to 2,000,000 gas | The maximum gas allowance a transaction can specify. |
-| Gas price | 1 drop per gas | Yes, minimum 0.000001 drop per gas | The cost of each unit of gas. |
-| `Data` field size | 1 KB | No | The maximum size of the data a smart function can store in its ledger entry. |
-| Ledger data per host function call | 1 KB | No | The maximum amount of data that a single host function call can read from or write to the ledger. |
+| Gas price | One drop per unit of gas | Yes, minimum 0.000001 drop per unit of gas | The cost of each unit of gas. |
+| `Data` field size | 1 KiB | No | The maximum size of the data a smart function can store in its ledger entry. |
+| Ledger data per host function call | 1 KiB | No | The maximum amount of data that a single host function call can read from or write to the ledger. |
 | Memory | 8 MiB | No | The maximum size of the smart function's linear memory (128 WASM pages of 64 KiB each). |
-| Data returned to the smart function | 1 MB per run | No | The maximum total amount of data that host functions can write into the smart function's memory in a single run. |
+| Data returned to the smart function | 1 MiB per run | No | The maximum total amount of data that host functions can write into the smart function's memory in a single run. |
 | Loaded ledger entries | 256 at a time | No | The maximum number of other ledger entries a smart function can hold loaded at the same time. Loading an entry into a slot that's already in use replaces the entry in that slot. |
 
 
-## Safety mechanisms
+## Safety Mechanisms
 
 The programmability layer includes several safeguards in case a smart function, or the WASM engine itself, doesn't behave as expected:
 
 - **Sandboxing:** Smart functions run in an isolated WASM engine with no access to the server's system resources. They can only interact with the ledger through host functions, which can't write to any ledger data except the smart function's own `Data` field.
 - **Deterministic configuration:** All servers use the same WASM engine ([Wasmi](https://github.com/wasmi-labs/wasmi)), the same version, and the same configuration, so they all calculate the same results and gas costs.
-- **Mandatory expiration:** Every smart escrow must have an expiration time, so funds can't be locked forever by a smart function that never returns success. For details, see [Required expiration](./smart-escrows.md#required-expiration).
-- **Emergency shutoff:** Validators can disable smart functions without an amendment. For details, see [Disabling Smart Functions](./fee-voting.md#disabling-smart-functions).
+- **Required expiration:** Every smart escrow must have an expiration time, so a smart function that never returns success can't lock funds forever. For more information, see [Required Expiration](./smart-escrows.md#required-expiration).
+- **Emergency shutoff:** Validators can disable smart functions without an amendment. For more information, see [Disabling Smart Functions](./fee-voting.md#disabling-smart-functions).
 
 
-## Comparison with other platforms
+## Comparison with Other Platforms
 
-Smart features are intentionally more limited than general-purpose smart contracts. The following table compares smart escrows with smart contracts on Ethereum Virtual Machine (EVM) chains.
+Smart features are intentionally more limited than general-purpose smart contracts. The following table compares smart escrows with smart contracts on EVM chains.
 
-| Characteristic | Smart Escrows | EVM Smart Contracts |
+| Characteristic | Smart escrows | EVM smart contracts |
 |:---------------|:--------------|:--------------------|
 | Scope | Adds custom logic to one built-in feature. | Implements arbitrary application logic. |
 | Ledger access | Read-only, except for the smart function's own `Data` field. | Read and write the contract's own storage; call other contracts. |
@@ -128,11 +128,11 @@ Smart features are intentionally more limited than general-purpose smart contrac
 Compared to other WASM-based programmability on XRP Ledger–derived chains, such as Xahau's Hooks, the host functions are similar in purpose, but smart features attach code to specific ledger entries instead of to accounts, and can't emit transactions.
 
 
-## Developing smart functions
+## Developing Smart Functions
 
-Code in many programming languages can be compiled to WASM that runs in the XRP Ledger's WASM engine, but Rust is recommended as the language of choice for smart function and smart contract development. The XRPL WebAssembly Standard Library (`xrpl-wasm-stdlib`) provides Rust crates with higher-level abstractions over the host functions.
+Rust is the recommended language for smart functions. The XRPL WebAssembly Standard Library provides the `xrpl-common-stdlib` and `xrpl-escrow-stdlib` Rust crates, with higher-level abstractions over the host functions.
 
-For an overview of the development workflow, best practices, and sample code, see [Smart Function Development](./smart-function-development.md).
+For more information about tools, the development workflow, best practices, and sample code, see [Smart Function Development](./smart-function-development.md).
 
 
 ## See Also
@@ -153,9 +153,3 @@ For an overview of the development workflow, best practices, and sample code, se
     - [XLS-102: WASM VM](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html)
 
 {% raw-partial file="/docs/_snippets/common-links.md" /%}
-
-<!-- TODO: remove when migrating back to xrpl.org -->
-[Escrow entry]: ../references/updated-ledger-entries.md#escrow
-[EscrowCreate transaction]: ../references/updated-transactions.md#escrowcreate
-[EscrowFinish transaction]: ../references/updated-transactions.md#escrowfinish
-[FeeSettings entry]: ../references/updated-ledger-entries.md#feesettings
