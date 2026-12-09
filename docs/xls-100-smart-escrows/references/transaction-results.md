@@ -23,6 +23,14 @@ These codes indicate that the transaction failed and wasn't applied to a ledger,
 | `tefBYTECODE_NOT_INCLUDED` | The EscrowFinish transaction didn't specify a `Gas` field, but the escrow has a smart function, which requires gas to run. |
 | `tefNO_BYTECODE`           | The EscrowFinish transaction specified a `Gas` field, but the escrow doesn't have a smart function. |
 
+## tel Codes
+
+These codes indicate that the server couldn't process the transaction locally. The server doesn't apply or relay the transaction, and the sender doesn't pay a transaction cost.
+
+| Code                   | Description |
+| :--------------------- | :---------- |
+| `telFAILED_PROCESSING` | _(Updated)_ This existing code is also used when the server's WASM engine fails unexpectedly while checking the `Bytecode` field of an EscrowCreate transaction. This indicates a problem with the server, not the transaction. |
+
 ## tem Codes
 
 These codes indicate that the transaction was malformed and can't succeed. The sender doesn't pay a transaction cost.

@@ -42,10 +42,10 @@ The WASM Devnet runs pre-release software that may differ from the final version
 A smart function is a compiled WASM module. For a smart escrow, the module must meet the following requirements:
 
 - It must export a function named `escrow_finish` that takes no parameters and returns a 32-bit signed integer (`i32`). In Rust, the `#[smart_escrow]` macro generates this export for you.
-- It can only import the host functions that the XRP Ledger provides. For more information about host functions, see [XLS-102: WASM VM](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#5-extension-host-functions).
+- It can only import the host functions that the XRP Ledger provides. For more information about host functions, see [XLS-102: WASM VM](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#35-extension-host-functions).
 - It must export its linear memory if it calls any host functions, so that host functions can read and write buffers in it.
 - It can only use WebAssembly 1.0 (MVP) features, which is what the `wasm32v1-none` Rust target produces. Later WASM features, such as bulk memory operations, sign-extension instructions, multiple return values, reference types, mutable global imports and exports, and tail calls, are disabled.
-- It can't use WASM floating point instructions. To work with decimal numbers, use the [float host functions](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#58-floats) or integer-based fixed-point math.
+- It can't use WASM floating point instructions. To work with decimal numbers, use the [float host functions](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#358-floats) or integer-based fixed-point math.
 - It can't have a start function.
 - Its memory can't exceed 128 pages (8 MiB), and its tables can't exceed 1,024 elements.
 - It can't have more than 256 imports or 256 exports.
@@ -131,7 +131,7 @@ The following tools can help you find out why a smart function doesn't behave as
 
 - **Transaction metadata:** The `VMReturnCode` field shows the value your smart function returned, and the `GasUsed` field shows how much gas it used.
 - **Result codes:** The transaction result shows whether the smart function rejected the transaction, ran out of gas, or failed. For more information about these codes, see [Transaction Results](../references/transaction-results.md).
-- **Trace host functions:** The `trace` family of host functions writes messages to the server's debug log. Traces only appear on a server you run yourself with trace logging enabled, and each trace call costs gas, so remove them from production builds.
+- **Trace host functions:** The `trace` host function writes messages to the server's debug log. Traces only appear on a server you run yourself with trace logging enabled, and each trace call costs gas, so remove them from production builds.
 - **Simulation:** The [simulate method](../references/updated-api-methods.md#simulate) can run EscrowCreate and EscrowFinish transactions with smart functions, so you can check the result and gas usage before submitting. Servers charge a higher load cost for these requests, so you may hit rate limits sooner on public servers.
 
 

@@ -26,7 +26,7 @@ gas_limit = 1000000
 gas_price = 1000000
 ```
 
-When the SmartEscrow amendment becomes enabled, the network starts with the default values, regardless of validators' preferences. After that, validators can change them through the normal voting process.
+When the SmartEscrow amendment becomes enabled, the network starts with the default values, regardless of validators' preferences. A new network that starts with the amendment already enabled uses the values from the `[voting]` stanza instead. After that, validators can change them through the normal voting process.
 
 ## Limits
 

@@ -33,18 +33,18 @@ A host function is a function that the server provides to smart functions as a W
 
 | Category | Capabilities |
 |:---------|:-------------|
-| [General ledger data](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#51-general-ledger-data) | Get the ledger index, parent ledger close time and hash, and current base fee; check if an amendment is enabled. |
-| [Current ledger entry](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#52-current-ledger-object-data) | Read fields from the ledger entry that the smart function is attached to, such as the `Escrow` entry. |
-| [Current transaction](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#53-current-transaction-data) | Read fields from the transaction that triggered the smart function, such as the `EscrowFinish` transaction. |
-| [Any ledger entry](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#54-any-ledger-object-data) | Load any other ledger entry by its ID, then read its fields. |
-| [Ledger entry IDs](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#55-ledger-entry-ids) | Calculate the ID of a ledger entry, such as an `AccountRoot`, `Credential`, or `Oracle`, from its identifying fields. |
-| [NFTs](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#56-nfts) | Look up an NFT held by an account and read the properties encoded in an NFT ID. |
-| [Utilities](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#57-utils) | Verify signatures and calculate hashes. |
-| [Floats](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#58-floats) | Do math with the XRP Ledger's decimal number format, such as for token amounts. |
-| [Trace](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#59-trace) | Write debugging messages to the server's log. |
-| [Updating fields](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#510-updating-fields) | Write to the `Data` field of the ledger entry that the smart function is attached to. |
+| [General ledger data](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#351-general-ledger-data) | Get the ledger index, parent ledger close time and hash, and current base fee; check if an amendment is enabled. |
+| [Current ledger entry](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#352-current-ledger-object-data) | Read fields from the ledger entry that the smart function is attached to, such as the `Escrow` entry. |
+| [Current transaction](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#353-current-transaction-data) | Read fields from the transaction that triggered the smart function, such as the `EscrowFinish` transaction. |
+| [Any ledger entry](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#354-any-ledger-object-data) | Load any other ledger entry by its ID, then read its fields. |
+| [Ledger entry IDs](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#355-ledger-entry-ids) | Calculate the ID of a ledger entry, such as an `AccountRoot`, `Credential`, or `Oracle`, from its identifying fields. |
+| [NFTs](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#356-nfts) | Look up an NFT held by an account and read the properties encoded in an NFT ID. |
+| [Utilities](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#357-utils) | Verify signatures and calculate hashes. |
+| [Floats](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#358-floats) | Do math with the XRP Ledger's decimal number format, such as for token amounts. |
+| [Trace](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#359-trace) | Write debugging messages to the server's log. |
+| [Updating fields](https://xls.xrpl.org/xls/XLS-0102-wasm-vm.html#3510-updating-fields) | Write to the `Data` field of the ledger entry that the smart function is attached to. |
 
-Once a host function is available on the network, its name, parameters, and behavior never change, so smart functions that are already in the ledger keep working. Future amendments can add new host functions.
+Once a host function is available on the network, its name, parameters, and behavior never change, so smart functions that are already in the ledger keep working. Future amendments can add new host functions, and can change the gas cost of an existing host function. Because you can't update a smart escrow's smart function, leave a margin in your gas allowance.
 
 ### Capabilities and Limitations
 
@@ -97,9 +97,9 @@ The following table summarizes the limits on smart functions. Validators can adj
 | Gas per transaction | 1,000,000 gas | Yes, up to 2,000,000 gas | The maximum gas allowance a transaction can specify. |
 | Gas price | One drop per unit of gas | Yes, minimum 0.000001 drop per unit of gas | The cost of each unit of gas. |
 | `Data` field size | 1 KiB | No | The maximum size of the data a smart function can store in its ledger entry. |
-| Ledger data per host function call | 1 KiB | No | The maximum amount of data that a single host function call can read from or write to the ledger. |
+| Value passed to or from a host function | 1 KiB | No | The maximum size of any single value that the smart function and the server pass to each other, in either direction. |
 | Memory | 8 MiB | No | The maximum size of the smart function's linear memory (128 WASM pages of 64 KiB each). |
-| Data returned to the smart function | 1 MiB per run | No | The maximum total amount of data that host functions can write into the smart function's memory in a single run. |
+| Data transfer | 1 MiB per run | No | The maximum total amount of data that host functions can write into the smart function's memory, plus the data the smart function writes to its `Data` field, in a single run. |
 | Loaded ledger entries | 256 at a time | No | The maximum number of other ledger entries a smart function can hold loaded at the same time. Loading an entry into a slot that's already in use replaces the entry in that slot. |
 
 

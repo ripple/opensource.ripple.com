@@ -56,6 +56,8 @@ The resulting escrow also counts as one item toward the sender's [owner reserve]
 | `temBAD_EXPIRATION`   | The transaction includes `Bytecode` but not `CancelAfter`. |
 | `temINVALID_BYTECODE` | The `Bytecode` field isn't a valid smart function. For example, the WASM module can't be compiled, imports something other than the XRP Ledger's host functions, doesn't export an `escrow_finish` function with the correct signature, or exceeds the WASM engine's memory or table limits. |
 | `temMALFORMED`        | <li>The transaction specifies none of `FinishAfter`, `Condition`, or `Bytecode`.</li><li>The transaction includes `Data` but not `Bytecode`.</li><li>The `Data` field is larger than 1 KiB.</li><li>The `Bytecode` field is empty or larger than the network's current `BytecodeSizeLimit`, as set by [fee voting](../concepts/fee-voting.md).</li> |
+| `temDISABLED`         | The transaction includes `Bytecode` or `Data`, but the SmartEscrow amendment isn't enabled. |
+| `telFAILED_PROCESSING` | The server's WASM engine failed unexpectedly while checking the `Bytecode` field. This indicates a problem with the server, not the transaction. |
 | `temTEMP_DISABLED`    | Creating smart escrows is temporarily disabled because [fee voting](../concepts/fee-voting.md) set the `BytecodeSizeLimit` or `GasLimit` to `0`. |
 
 For more information about these result codes, see [Transaction Results](./transaction-results.md).
@@ -108,7 +110,7 @@ When the escrow to be finished has a smart function, the transaction's [metadata
 
 | Field Name     | JSON Type | [Internal Type][] | Description |
 | :------------- | :-------- | :---------------- | :---------- |
-| `GasUsed`      | Number    | UInt32            | The amount of gas the smart function used. If the smart function ran out of gas, this is equal to the transaction's `Gas` value. This field is informational only: the transaction cost is based on the `Gas` field, not the gas actually used. |
+| `GasUsed`      | Number    | UInt32            | The amount of gas the smart function used. If the smart function ran out of gas, this is equal to the transaction's `Gas` value. Omitted if the transaction fails with `tecINTERNAL`. This field is informational only: the transaction cost is based on the `Gas` field, not the gas actually used. |
 | `VMReturnCode` | Number    | Int32             | The value returned by the smart function. A positive value means the escrow can finish; `0` or a negative value means the smart function rejected the transaction. Omitted if the smart function didn't return a value, for example because it ran out of gas. |
 
 You can use the `GasUsed` value from a test run to choose an appropriate `Gas` value for future transactions.
@@ -126,6 +128,7 @@ On WASM Devnet, `GasUsed` can report a smaller value or `0` when the smart funct
 | `tecOUT_OF_GAS`            | The escrow's smart function used all of the gas specified in the `Gas` field before it finished running. Changes to the escrow's `Data` field are discarded. |
 | `tefBYTECODE_NOT_INCLUDED` | The transaction didn't specify a `Gas` field, but the escrow has a smart function, which requires gas to run. |
 | `tefNO_BYTECODE`           | The transaction specified a `Gas` field, but the escrow doesn't have a smart function. |
+| `temDISABLED`              | The transaction includes `Gas`, but the SmartEscrow amendment isn't enabled. |
 | `temBAD_LIMIT`             | The `Gas` field is `0` or larger than the network's current `GasLimit`, as set by [fee voting](../concepts/fee-voting.md). |
 | `temTEMP_DISABLED`         | Running smart functions is temporarily disabled because [fee voting](../concepts/fee-voting.md) set the `GasLimit` to `0`. |
 
